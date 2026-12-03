@@ -39,10 +39,10 @@ export isCN=`echo $ip_info | grep -Po 'country_code\":"\K[^"]+'`;
 # script url
 if [ "$isCN" = "CN" ]; then
     #export mirror=init.cooluc.com
-	export mirror=https://raw.githubusercontent.com/ilxp/oR_yaof_build_script/main
+	export mirror=https://raw.githubusercontent.com/ilxp/oR_oprx_build_script/main
 else
     #export mirror=init2.cooluc.com
-    export mirror=https://raw.githubusercontent.com/ilxp/oR_yaof_build_script/main
+    export mirror=https://raw.githubusercontent.com/ilxp/oR_oprx_build_script/main
 fi
 
 # github actions - automatically retrieve `github raw` links
@@ -208,15 +208,15 @@ rm -rf openwrt master
 
 # openwrt - releases
 [ "$(whoami)" = "runner" ] && group "source code"
-#git clone --depth=1 https://$github/openwrt/openwrt -b $branch
+git clone --depth=1 https://$github/openwrt/openwrt -b $branch
 
 #############进行代码杂交##################################
-echo -e "\n${GREEN_COLOR}Prepare Mixedwrt ...${RES}\n"
+#echo -e "\n${GREEN_COLOR}Prepare Mixedwrt ...${RES}\n"
 # SCRIPTS 注意先后顺序
 #杂交代码与克隆其他资源。在get_ready.sh
-curl -sO $mirror/openwrt/SCRIPTS/01_get_ready-oprx.sh
-chmod 0755 01_get_ready-oprx.sh
-bash 01_get_ready-oprx.sh
+#curl -sO $mirror/openwrt/SCRIPTS/01_get_ready-oprx.sh
+#chmod 0755 01_get_ready-oprx.sh
+#bash 01_get_ready-oprx.sh
 ###############################################
 
 # immortalwrt master
