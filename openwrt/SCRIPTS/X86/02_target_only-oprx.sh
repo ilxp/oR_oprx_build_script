@@ -185,7 +185,7 @@ cp -rf ./diydata/data/modules-6.12/hwmon.mk  ./package/kernel/linux/modules/
 #cp -rf ./diydata/data/modules-6.12/netsupport.mk ./package/kernel/linux/modules/
 
 #直接采用QiuSimons仓库的单独bbrV3
-merge_package master https://github.com/QiuSimons/OpenWrt-Add.git  package/system/autocore apps/tcp-bbr3
+merge_package master https://github.com/QiuSimons/OpenWrt-Add.git  package/new apps/tcp-bbr3
 
 # 1、kenrel Vermagic  杂交用上面yaof的
 sed -ie 's/^\(.\).*vermagic$/\1cp $(TOPDIR)\/.vermagic $(LINUX_DIR)\/.vermagic/' include/kernel-defaults.mk
