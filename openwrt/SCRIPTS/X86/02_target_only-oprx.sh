@@ -1007,13 +1007,13 @@ git clone https://github.com/sbwml/feeds_packages_lang_node-prebuilt -b packages
 
 #18、相关引擎
 # Shortcut Forwarding Engine
-git clone https://git.cooluc.com/sbwml/shortcut-fe package/new/shortcut-fe
+#git clone https://git.cooluc.com/sbwml/shortcut-fe package/new/shortcut-fe
 # FullCone module
 #git clone https://git.cooluc.com/sbwml/nft-fullcone package/new/nft-fullcone  #使用 flowcone
 # IPv6 NAT
 #git clone https://github.com/sbwml/packages_new_nat6 package/new/nat6
 # natflow
-git clone https://github.com/sbwml/package_new_natflow package/new/natflow
+#git clone https://github.com/sbwml/package_new_natflow package/new/natflow
 
 #git clone https://github.com/QiuSimons/openwrt-natflow package/new/natflow
 
@@ -1028,15 +1028,15 @@ sed -i 's/procd_set_param stderr 1/procd_set_param stderr 0/g' feeds/packages/ut
 #20、autocore
 rm -rf package/system/autocore 
 ##git clone -b openwrt-25.12 --depth 1 https://github.com/sbwml/autocore-arm  package/system/autocore
-#git clone https://github.com/sbwml/autocore-arm  package/system/autocore
+git clone https://github.com/sbwml/autocore-arm  package/system/autocore
 #sed -i '/init/d' package/system/autocore/Makefile
 #sed -i '/autocore.json/a\\	$(INSTALL_BIN) ./files/x86/autocore $(1)/etc/init.d/' package/system/autocore/Makefile
 #sed -i '/autocore.json/a\\	$(INSTALL_DIR) $(1)/etc/init.d' package/system/autocore/Makefile
 #cp -rf ./diydata/data/autocore  package/system/autocore/files/x86/  ##sbwml的cpu使用率有问题。采用yaof的
 #sed -i 's/png/svg/g' package/system/autocore/files/generic/29_ports.js
 
-#直接采用QiuSimons修改好的sbwml的
-merge_package master https://github.com/QiuSimons/OpenWrt-Add.git  package/system/autocore apps/autocore-arm
+#直接采用QiuSimons修改好的sbwml的 【已经不存在了】
+#merge_package master https://github.com/QiuSimons/OpenWrt-Add.git  package/system/autocore apps/autocore-arm
 
 #采用immortalwrt的
 # AutoCore
