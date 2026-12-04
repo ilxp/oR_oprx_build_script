@@ -515,9 +515,8 @@ global {
 
 assets {
     geodata {
-		# 网络数据 (如果本地数据不存在，可以取消下面两行的注释，注释掉上面的本地路径)
-		geosite: 'https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/release/download/geosite.dat'
-        geoip: 'https://gh-proxy.com/https://github.com/QiuSimons/geoip-moedove/refs/heads/main/geoip.dat'
+        geosite: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/release/geosite.dat'
+        geoip: 'https://raw.githubusercontent.com/QiuSimons/geoip-moedove/refs/heads/main/geoip.dat'
     }
 }
 EOF
