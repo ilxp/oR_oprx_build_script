@@ -1,0 +1,353 @@
+#!/bin/bash
+clear
+
+##复制过来
+
+#################自定义克隆功能函数以及导入patch目录===============
+#在02_prepare_package.sh中第二行clear增加如下代码：
+#git clone -b main --single-branch https://github.com/ilxp/oR_yaof_build_script.git ./diydata  #结果是./diydata/openwrt/patch
+#cd  ./diydata
+#git sparse-checkout init --cone 
+#git sparse-checkout set openwrt/patch
+#rm -rf .git
+#rm -rf .github
+#rm -rf .gitignore
+#rm -rf *.md
+#rm -rf *.txt
+#rm -rf *.sh
+#rm -rf .gitattributes
+#rm -rf LICENSE
+#cd ..
+#并将../patch替换为./diydata/openwrt/data/patch 即可。其余不改变
+
+#第二种  来源https://github.com/Jejz168/OpenWrt
+mkdir package/new
+function merge_package() {
+    # 参数1：分支；参数2：仓库地址；参数3：本地目标目录；后续：要拉取的仓库内路径列表
+    # 示例：
+    # merge_package master https://github.com/coolsnowwolf/lede.git \
+    #     target/linux/generic target/linux/generic/backport-6.18
+    # 结果：把仓库里的 target/linux/generic/backport-6.18 移动到本地 target/linux/generic/backport-6.18
+
+    if [[ $# -lt 3 ]]; then
+        echo "Syntax error: [$#] [$*]" >&2
+        return 1
+    fi
+
+    local branch="$1"
+    local repo="$2"
+    local target_dir="$3"
+    shift 3
+
+    local rootdir="$PWD"
+    local localdir="$target_dir"
+    [ -d "$localdir" ] || mkdir -p "$localdir"
+
+    local tmpdir
+    tmpdir="$(mktemp -d)" || return 1
+
+    # 日志只显示 basename，避免出现
+    # target/linux/generic/target/linux/generic/backport-6.18
+    local show=""
+    local p
+    for p in "$@"; do
+        show="${show:+$show }$(basename "$p")"
+    done
+    echo "开始下载: $(basename "$repo") -> $target_dir/$show"
+
+    if ! git clone -b "$branch" --depth 1 --filter=blob:none --sparse "$repo" "$tmpdir"; then
+        rm -rf "$tmpdir"
+        return 1
+    fi
+
+    if ! cd "$tmpdir"; then
+        rm -rf "$tmpdir"
+        return 1
+    fi
+
+    if ! git sparse-checkout init --cone; then
+        cd "$rootdir" || true
+        rm -rf "$tmpdir"
+        return 1
+    fi
+
+    if ! git sparse-checkout set "$@"; then
+        cd "$rootdir" || true
+        rm -rf "$tmpdir"
+        return 1
+    fi
+
+    local folder dest
+    for folder in "$@"; do
+        dest="$rootdir/$localdir/$(basename "$folder")"
+        # 幂等：先删目标，避免 mv 把源目录塞进已存在的同名目录内部
+        rm -rf "$dest"
+        if ! mv -f "$folder" "$dest"; then
+            cd "$rootdir" || true
+            rm -rf "$tmpdir"
+            return 1
+        fi
+    done
+
+    cd "$rootdir" || return 1
+    rm -rf "$tmpdir"
+    return 0
+}
+
+##使用函数导入patch
+merge_package main https://github.com/ilxp/oR_oprx_build_script.git ./diydata openwrt/patch  #结果是./diydata/patch
+#并将../PATCH替换为./diydata/patch 即可。其余不改变。
+##使用函数导入data
+merge_package main https://github.com/ilxp/oR_oprx_build_script.git ./diydata openwrt/data  #结果是./diydata/data
+
+#================================结束==============================================================
+### 基础部分 ###
+# 使用 O2 级别的优化
+sed -i 's/Os/O2/g' include/target.mk
+
+#修改feeds.conf.default
+#sed -i 's/src-git/#src-git/g' feeds.conf.default
+#添加为github的库
+#sed -i '$asrc-git packages https://github.com/openwrt/packages.git;openwrt-25.12' feeds.conf.default
+#sed -i '$asrc-git luci https://github.com/openwrt/luci.git;openwrt-25.12' feeds.conf.default
+#sed -i '$asrc-git routing https://github.com/openwrt/routing.git;openwrt-25.12' feeds.conf.default
+#sed -i '$asrc-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12' feeds.conf.default
+
+# 更新 Feeds
+#./scripts/feeds update -a
+#./scripts/feeds install -a
+
+# 定义预期的内核版本
+SUPPORTED_KERNEL="6.12"
+
+current_version=$(sed -n 's/^KERNEL_patchVER:=//p' ./target/linux/rockchip/Makefile) # 如 6.12
+if [ -z "${current_version}" ]; then
+    echo "Error: Failed to extract KERNEL_patchVER from ./target/linux/rockchip/Makefile"
+    exit 1
+fi
+if [[ "${SUPPORTED_KERNEL}" != "${current_version}" ]]; then
+    echo "##########
+      错误：
+      编译的内核版本为 ${current_version} ，
+      预期的版本为 ${SUPPORTED_KERNEL}
+    ##########"
+    exit 1
+fi
+export KERNEL_VERSION="${SUPPORTED_KERNEL}"
+echo "KERNEL_VERSION=${SUPPORTED_KERNEL}" | tee -a "$GITHUB_ENV" 
+# 移除 SNAPSHOT 标签
+#sed -i 's,-SNAPSHOT,,g' include/version.mk
+#sed -i 's,-SNAPSHOT,,g' package/base-files/image-config.in
+#sed -i '/CONFIG_BUILDBOT/d' include/feeds.mk
+#sed -i 's/;)\s*\\/; \\/' include/feeds.mk
+# Nginx
+sed -i "s/large_client_header_buffers 2 1k/large_client_header_buffers 4 32k/g" feeds/packages/net/nginx-util/files/uci.conf.template
+sed -i "s/client_max_body_size 128M/client_max_body_size 2048M/g" feeds/packages/net/nginx-util/files/uci.conf.template
+sed -i '/client_max_body_size/a\\tclient_body_buffer_size 8192M;' feeds/packages/net/nginx-util/files/uci.conf.template
+sed -i '/client_max_body_size/a\\tserver_names_hash_bucket_size 128;' feeds/packages/net/nginx-util/files/uci.conf.template
+sed -i '/ubus_parallel_req/a\        ubus_script_timeout 600;' feeds/packages/net/nginx/files-luci-support/60_nginx-luci-support
+sed -ri "/luci-webui.socket/i\ \t\tuwsgi_send_timeout 600\;\n\t\tuwsgi_connect_timeout 600\;\n\t\tuwsgi_read_timeout 600\;" feeds/packages/net/nginx/files-luci-support/luci.locations
+sed -ri "/luci-cgi_io.socket/i\ \t\tuwsgi_send_timeout 600\;\n\t\tuwsgi_connect_timeout 600\;\n\t\tuwsgi_read_timeout 600\;" feeds/packages/net/nginx/files-luci-support/luci.locations
+# uwsgi
+sed -i 's,procd_set_param stderr 1,procd_set_param stderr 0,g' feeds/packages/net/uwsgi/files/uwsgi.init
+sed -i 's,buffer-size = 10000,buffer-size = 131072,g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
+sed -i 's,logger = luci,#logger = luci,g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
+sed -i '$a cgi-timeout = 600' feeds/packages/net/uwsgi/files-luci-support/luci-*.ini
+sed -i 's/threads = 1/threads = 2/g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
+sed -i 's/processes = 3/processes = 4/g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
+sed -i 's/cheaper = 1/cheaper = 2/g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
+# rpcd
+sed -i 's/option timeout 30/option timeout 60/g' package/system/rpcd/files/rpcd.config
+sed -i 's#20) \* 1000#60) \* 1000#g' feeds/luci/modules/luci-base/htdocs/luci-static/resources/rpc.js
+
+### 替换FW4版本 ###
+#rm -rf ./package/network/config/firewall4
+#merge_package main https://github.com/openwrt/openwrt.git package/network/config package/network/config/firewall4
+
+### 必要的 patches ###
+# patch arm64 型号名称
+#cp -rf ./diydata/patch/kernel/arm/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+# BBRv3
+#cp -rf ./diydata/patch/kernel/bbr3/* ./target/linux/generic/backport-${KERNEL_VERSION}/
+# LRNG
+#cp -rf ./diydata/patch/kernel/lrng/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+#echo '
+## CONFIG_RANDOM_DEFAULT_IMPL is not set
+#CONFIG_LRNG=y
+#CONFIG_LRNG_DEV_IF=y
+## CONFIG_LRNG_IRQ is not set
+#CONFIG_LRNG_JENT=y
+#CONFIG_LRNG_CPU=y
+## CONFIG_LRNG_SCHED is not set
+#CONFIG_LRNG_SELFTEST=y
+## CONFIG_LRNG_SELFTEST_PANIC is not set
+#' >>./target/linux/generic/config-${KERNEL_VERSION}
+# NETKIT
+#echo '
+#CONFIG_NETKIT=y
+#' >>./target/linux/generic/config-${KERNEL_VERSION}
+# wg=wireguard-support-hotplug
+cp -rf ./diydata/patch/kernel/wg/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+# dont wrongly interpret first-time data
+echo "net.netfilter.nf_conntrack_tcp_max_retrans=5" >>./package/kernel/linux/files/sysctl-nf-conntrack.conf
+# OTHERS
+#cp -rf ./diydata/patch/kernel/others/* ./target/linux/generic/pending-${KERNEL_VERSION}/
+# luci-app-attendedsysupgrade
+#sed -i '/luci-app-attendedsysupgrade/d' feeds/luci/collections/luci-nginx/Makefile  
+sed -i 's/+luci-app-attendedsysupgrade//g' feeds/luci/collections/luci-nginx/Makefile
+
+### Fullcone-NAT 部分 ###
+# set nf_conntrack_expect_max for fullcone
+#wget -qO - https://github.com/openwrt/openwrt/commit/bbf39d07.patch | patch -p1
+##echo "net.netfilter.nf_conntrack_helper = 1" >>./package/kernel/linux/files/sysctl-nf-conntrack.conf
+# FW4
+#mkdir -p package/network/config/firewall4/patches
+# custom nft command
+#patch -p1 < ./diydata/patch/pkgs/firewall/100-openwrt-firewall4-add-custom-nft-command-support.patch
+#cp -f ./diydata/patch/pkgs/firewall/firewall4_patches/*.patch ./package/network/config/firewall4/patches/
+# patch LuCI 以支持自定义 nft 规则
+#pushd feeds/luci
+#patch -p1 <../.././diydata/patch/pkgs/firewall/luci/0004-luci-add-firewall-add-custom-nft-rule-support.patch
+#popd
+
+### Shortcut-FE 部分 ###
+#cp -rf ./diydata/patch/sfe-v2/package ./package/new/shortcut-fe  #使用sbwml的sfe
+#git clone https://git.cooluc.com/sbwml/shortcut-fe package/new/shortcut-fe
+merge_package master https://github.com/coolsnowwolf/lede.git  package/new package/qca/shortcut-fe
+
+# patch Kernel 以支持 Shortcut-FE
+#952+953
+#cp -rf ./diydata/patch/kernel/sfe/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+merge_package master https://github.com/coolsnowwolf/lede.git target/linux/generic/pending-${KERNEL_VERSION} target/linux/generic/pending-${KERNEL_VERSION}/613-netfilter_optional_tcp_window_check.patch
+#952和953采用lede的
+merge_package master https://github.com/coolsnowwolf/lede.git target/linux/generic/hack-${KERNEL_VERSION} target/linux/generic/hack-${KERNEL_VERSION}/952-add-net-conntrack-events-support-multiple-registrant.patch
+merge_package master https://github.com/coolsnowwolf/lede.git target/linux/generic/hack-${KERNEL_VERSION} target/linux/generic/hack-${KERNEL_VERSION}/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
+pushd feeds/luci
+patch -p1 <../.././diydata/patch/pkgs/firewall/luci/0002-luci-app-firewall-add-shortcut-fe-option.patch
+popd
+
+### Other Kernel Hack 部分 ###
+# make olddefconfig
+wget -qO - https://github.com/openwrt/openwrt/commit/c21a3570.patch | patch -p1
+#patch -p1 <./diydata/patches/kernel-hack.patch
+
+# igc-fix
+#merge_package master https://github.com/coolsnowwolf/lede.git target/linux/x86/patches-${KERNEL_VERSION} target/linux/x86/patches-${KERNEL_VERSION}/996-intel-igc-i225-i226-disable-eee.patch
+# btf
+#cp -rf ./diydata/patch/kernel/btf/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+
+### 获取额外的基础软件包 ###
+# Disable Mitigations
+sed -i 's,rootwait,rootwait mitigations=off,g' target/linux/rockchip/image/default.bootscript
+sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-efi.cfg
+sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-iso.cfg
+sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-pc.cfg
+
+#sed -i 's/+@KERNEL_DEBUG_INFO_BTF/+vmlinux-btf/' ./package/new/openwrt-einat-ebpf/Makefile
+git clone https://github.com/QiuSimons/vmlinux-btf ./package/new/vmlinux-btf
+
+### 获取额外的 LuCI 应用、主题和依赖 ###
+# RK
+#sed -i '/REQUIRE_IMAGE_METADATA/d' target/linux/rockchip/armv8/base-files/lib/upgrade/platform.sh
+#wget https://github.com/coolsnowwolf/lede/raw/refs/heads/master/target/linux/rockchip/patches-6.12/991-arm64-dts-rockchip-add-more-cpu-operating-points-for.patch -O target/linux/rockchip/patches-6.12/991.patch
+#wget https://github.com/coolsnowwolf/lede/raw/refs/heads/master/target/linux/rockchip/patches-6.12/992-rockchip-rk3399-overclock-to-2.2-1.8-GHz.patch -O target/linux/rockchip/patches-6.12/992.patch
+
+# 更换 Node.js 版本
+rm -rf ./feeds/packages/lang/node
+rm -rf ./package/new/feeds_packages_lang_node-prebuilt
+git clone https://github.com/sbwml/feeds_packages_lang_node -b packages-25.12 feeds/packages/lang/node
+
+# 更换 golang 版本
+#rm -rf ./feeds/packages/lang/golang
+#git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
+
+# 获取gn【官方无gn】
+rm -rf ./feeds/packages/devel/gn
+merge_package master https://github.com/immortalwrt/packages.git feeds/packages/devel packages/devel/gn
+
+# 解决apk安装信任问题
+pushd feeds/luci
+wget -qO- https://github.com/sbwml/r4s_build_script/raw/refs/heads/master/openwrt/patch/luci/applications/luci-app-package-manager/0001-luci-app-package-manager-support-installing-uploaded.patch | patch -p1
+#patch -p1 <../.././diydata/patches/apk-manager-support-installing-uploaded.patch
+popd
+# mount cgroupv2
+#pushd feeds/packages
+#patch -p1 <../.././diydata/patch/pkgs/cgroupfs-mount/0001-fix-cgroupfs-mount.patch
+#popd
+#mkdir -p feeds/packages/utils/cgroupfs-mount/patches
+#cp -rf ./diydata/patch/pkgs/cgroupfs-mount/900-mount-cgroup-v2-hierarchy-to-sys-fs-cgroup-cgroup2.patch ./feeds/packages/utils/cgroupfs-mount/patches/
+#cp -rf ./diydata/patch/pkgs/cgroupfs-mount/901-fix-cgroupfs-umount.patch ./feeds/packages/utils/cgroupfs-mount/patches/
+#cp -rf ./diydata/patch/pkgs/cgroupfs-mount/902-mount-sys-fs-cgroup-systemd-for-docker-systemd-suppo.patch ./feeds/packages/utils/cgroupfs-mount/patches/
+# fstool
+#wget -qO - https://github.com/coolsnowwolf/lede/commit/8a4db76.patch | patch -p1
+
+# Boost 通用即插即用
+rm -rf ./feeds/packages/net/miniupnpd
+merge_package master https://github.com/openwrt/packages.git feeds/packages/net net/miniupnpd
+mkdir -p feeds/packages/net/miniupnpd/patches
+wget https://github.com/miniupnp/miniupnp/commit/0e8c68d.patch -O feeds/packages/net/miniupnpd/patches/0e8c68d.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/0e8c68d.patch
+wget https://github.com/miniupnp/miniupnp/commit/21541fc.patch -O feeds/packages/net/miniupnpd/patches/21541fc.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/21541fc.patch
+wget https://github.com/miniupnp/miniupnp/commit/b78a363.patch -O feeds/packages/net/miniupnpd/patches/b78a363.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/b78a363.patch
+wget https://github.com/miniupnp/miniupnp/commit/8f2f392.patch -O feeds/packages/net/miniupnpd/patches/8f2f392.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/8f2f392.patch
+wget https://github.com/miniupnp/miniupnp/commit/60f5705.patch -O feeds/packages/net/miniupnpd/patches/60f5705.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/60f5705.patch
+wget https://github.com/miniupnp/miniupnp/commit/3f3582b.patch -O feeds/packages/net/miniupnpd/patches/3f3582b.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/3f3582b.patch
+wget https://github.com/miniupnp/miniupnp/commit/6aefa9a.patch -O feeds/packages/net/miniupnpd/patches/6aefa9a.patch
+sed -i 's,/miniupnpd/,/,g' ./feeds/packages/net/miniupnpd/patches/6aefa9a.patch
+pushd feeds/packages
+patch -p1 <../.././diydata/patch/pkgs/miniupnpd/01-set-presentation_url.patch
+patch -p1 <../.././diydata/patch/pkgs/miniupnpd/02-force_forwarding.patch
+popd
+pushd feeds/luci
+patch -p1 <../.././diydata/patch/pkgs/miniupnpd/luci-upnp-support-force_forwarding-flag.patch
+popd
+# 动态DNS
+sed -i '/boot()/,+2d' feeds/packages/net/ddns-scripts/files/etc/init.d/ddns
+
+# Docker 容器  无法编译成功，使用sbwml的
+#rm -rf ./feeds/luci/applications/luci-app-dockerman
+#cp -rf ../dockerman/applications/luci-app-dockerman ./feeds/luci/applications/luci-app-dockerman
+#sed -i '/auto_start/d' feeds/luci/applications/luci-app-dockerman/root/etc/uci-defaults/luci-app-dockerman
+#pushd feeds/packages
+#wget -qO- https://github.com/openwrt/packages/commit/e2e5ee69.patch | patch -p1
+#wget -qO- https://github.com/openwrt/packages/pull/20054.patch | patch -p1
+#popd
+#sed -i '/sysctl.d/d' feeds/packages/utils/dockerd/Makefile
+#rm -rf ./feeds/luci/collections/luci-lib-docker
+#cp -rf ../docker_lib/collections/luci-lib-docker ./feeds/luci/collections/luci-lib-docker
+#merge_package master https://github.com/lisaac/luci-lib-docker.git package/new collections/luci-lib-docker
+
+# IPv6 兼容助手
+patch -p1 <./diydata/patch/pkgs/odhcp6c/1002-odhcp6c-support-dhcpv6-hotplug.patch
+# ODHCPD
+rm -rf ./package/network/services/odhcpd
+merge_package main https://github.com/openwrt/openwrt.git package/network/services package/network/services/odhcpd
+rm -rf ./package/network/ipv6/odhcp6c
+merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 package/network/ipv6/odhcp6c
+
+# watchcat
+#echo > ./feeds/packages/utils/watchcat/files/watchcat.config
+# 默认开启 Irqbalance
+#sed -i "s/enabled '0'/enabled '1'/g" feeds/packages/utils/irqbalance/files/irqbalance.config
+
+# 使用 TEO CPU 空闲调度器
+CONFIG_CONTENT='
+CONFIG_CPU_IDLE_GOV_MENU=n
+CONFIG_CPU_IDLE_GOV_TEO=y
+'
+# 查找所有与内核相关的配置文件并将这些配置项追加到文件末尾
+find ./target/linux/ -name "config-${KERNEL_VERSION}" | xargs -I{} sh -c "echo '$CONFIG_CONTENT' | tee -a {} > /dev/null"
+
+### 最后的收尾工作 ###
+rm -rf .config
+sed -i 's,CONFIG_WERROR=y,# CONFIG_WERROR is not set,g' target/linux/generic/config-${KERNEL_VERSION}
+
+./scripts/feeds update -i
+./scripts/feeds install -a
+
+#exit 0
