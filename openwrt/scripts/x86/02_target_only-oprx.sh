@@ -759,7 +759,7 @@ git clone -b master --depth 1 https://github.com/destan19/OpenAppFilter.git pack
 sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/*.lua  #新版不能移动，否则没有数据
 
 #git clone -b master --depth 1 https://github.com/sbwml/OpenAppFilter.git  package/diy/OpenAppFilter
-#sed -i 's/network/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/appfilter.lua
+#sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/root/usr/share/luci/menu.d/luci-app-oaf.json
 
 #git clone -b master --depth 1 https://github.com/QiuSimons/OpenAppFilter-destan19  package/diy/OpenAppFilter
 #sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/appfilter.lua
