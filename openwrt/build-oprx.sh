@@ -248,14 +248,14 @@ fi
 
 ###############################################
 echo -e "\n${GREEN_COLOR}Prepare Package ...${RES}\n"
-curl -sO $mirror/openwrt/SCRIPTS/00_prepare_system_base.sh
-curl -sO $mirror/openwrt/SCRIPTS/x86/02_target_only-oprx.sh
-curl -sO $mirror/openwrt/SCRIPTS/04_remove_upx.sh
+curl -sO $mirror/openwrt/scripts/00_prepare_system_base.sh
+curl -sO $mirror/openwrt/scripts/x86/02_target_only-oprx.sh
+#curl -sO $mirror/openwrt/scripts/04_remove_upx.sh
 
 chmod 0755 *sh
 bash 00_prepare_system_base.sh
 bash 02_target_only-oprx.sh
-bash 04_remove_upx.sh
+#bash 04_remove_upx.sh
 
 rm -f 0*-*.sh
 rm -rf ../master
