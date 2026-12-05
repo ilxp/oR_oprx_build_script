@@ -756,7 +756,7 @@ git clone -b main --single-branch https://github.com/ilxp/admask-openwrt.git pac
 #七、管控相关
 #1） APP 过滤
 git clone -b master --depth 1 https://github.com/destan19/OpenAppFilter.git package/diy/OpenAppFilter
-#sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/oaf.lua  #新版不能移动，否则没有数据
+sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/*.lua  #新版不能移动，否则没有数据
 
 #git clone -b master --depth 1 https://github.com/sbwml/OpenAppFilter.git  package/diy/OpenAppFilter
 #sed -i 's/network/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/appfilter.lua
