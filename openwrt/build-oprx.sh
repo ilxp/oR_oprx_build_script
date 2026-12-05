@@ -112,11 +112,11 @@ if [ "$1" = "dev" ]; then
     export branch=openwrt-25.12
     export version=dev
 elif [ "$1" = "rc2" ]; then
-    latest_release="$(curl -s $mirror/tags/v25)"
-	#latest_release="$(curl -s https://github.com/openwrt/openwrt/tags | grep -Eo "v[0-9\.]+\-*r*c*[0-9]*.tar.gz" | sed -n '/[2-9][5-9]/p' | sed -n 1p | sed 's/v//g' | sed 's/.tar.gz//g')" 
-	#latest_release=$(curl -s https://api.github.com/repos/openwrt/openwrt/tags | grep -Eo "v25.12.+[0-9\.]" | head -n 1 | sed 's/v//g')  #此处不用引号，调用的时候需要加
+    latest_release="$v(curl -s $mirror/tags/v25)"
+	#latest_release="$v(curl -s https://github.com/openwrt/openwrt/tags | grep -Eo "v[0-9\.]+\-*r*c*[0-9]*.tar.gz" | sed -n '/[2-9][5-9]/p' | sed -n 1p | sed 's/v//g' | sed 's/.tar.gz//g')" 
+	#latest_release=v$(curl -s https://api.github.com/repos/openwrt/openwrt/tags | grep -Eo "v25.12.+[0-9\.]" | head -n 1 | sed 's/v//g')  #此处不用引号，调用的时候需要加
     #export branch="v${latest_release}"
-	export branch=v$latest_release
+	export branch=$latest_release
     export version=rc2
 fi
 
@@ -254,10 +254,10 @@ else
     telephony=";$branch"
 fi
 cat > feeds.conf <<EOF
-src-git packages https://$code_mirror/openwrt/packages.git$packages
-src-git luci https://$code_mirror/openwrt/luci.git$luci
-src-git routing https://$code_mirror/openwrt/routing.git$routing
-src-git telephony https://$code_mirror/openwrt/telephony.git$telephony
+src-git packages https://$github/openwrt/packages.git$packages
+src-git luci https://$github/openwrt/luci.git$luci
+src-git routing https://$github/openwrt/routing.git$routing
+src-git telephony https://$github/openwrt/telephony.git$telephony
 EOF
 
 # Init feeds
