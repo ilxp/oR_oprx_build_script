@@ -248,12 +248,12 @@ fi
 
 ###############################################
 echo -e "\n${GREEN_COLOR}Prepare Package ...${RES}\n"
-curl -sO $mirror/openwrt/SCRIPTS/02_prepare_package-oprx.sh
+curl -sO $mirror/openwrt/SCRIPTS/00_prepare_system_base.sh
 curl -sO $mirror/openwrt/SCRIPTS/X86/02_target_only-oprx.sh
 curl -sO $mirror/openwrt/SCRIPTS/04_remove_upx.sh
 
 chmod 0755 *sh
-bash 02_prepare_package-oprx.sh
+bash 00_prepare_system_base.sh
 bash 02_target_only-oprx.sh
 bash 04_remove_upx.sh
 
@@ -263,8 +263,7 @@ rm -rf ../master
 # Load devices Config
 if [ "$platform" = "x86_64" ]; then
     #curl -s $mirror/openwrt/23-config-musl-x86 > .config
-    curl -s $mirror/openwrt/SEED/X86/oprx-config.seed > .config
-	#curl -s $mirror/openwrt/SEED/X86/oprx-config-small.seed > .config
+    curl -s $mirror/openwrt/config/x86/oprx-config.seed > .config
 elif [ "$platform" = "bcm53xx" ]; then
     if [ "$MINIMAL_BUILD" = "y" ]; then
         curl -s $mirror/openwrt/23-config-musl-r8500-minimal > .config
@@ -279,13 +278,13 @@ else
     curl -s $mirror/openwrt/23-config-musl-r4s > .config
 fi
 
-curl -sO $mirror/openwrt/SCRIPTS/03_convert_translation.sh
-curl -sO $mirror/openwrt/SCRIPTS/05_create_acl_for_luci.sh
-#curl -sO $mirror/openwrt/SCRIPTS/08_fix_permissions.sh
-chmod 0755 *sh
-bash 03_convert_translation.sh
-bash 05_create_acl_for_luci.sh -a
-#bash 08_fix_permissions.sh
+#curl -sO $mirror/openwrt/SCRIPTS/03_convert_translation.sh
+#curl -sO $mirror/openwrt/SCRIPTS/05_create_acl_for_luci.sh
+##curl -sO $mirror/openwrt/SCRIPTS/08_fix_permissions.sh
+#chmod 0755 *sh
+#bash 03_convert_translation.sh
+#bash 05_create_acl_for_luci.sh -a
+##bash 08_fix_permissions.sh
 
 # config-common
 #if [ "$MINIMAL_BUILD" = "y" ]; then
