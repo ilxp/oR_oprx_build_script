@@ -219,10 +219,10 @@ merge_package master https://github.com/coolsnowwolf/lede.git  package/new packa
 # patch Kernel 以支持 Shortcut-FE
 #952+953
 #cp -rf ./diydata/patch/kernel/sfe/* ./target/linux/generic/hack-${KERNEL_VERSION}/
-merge_package master https://github.com/coolsnowwolf/lede.git target/linux/generic/pending-${KERNEL_VERSION} target/linux/generic/pending-${KERNEL_VERSION}/613-netfilter_optional_tcp_window_check.patch
+wget -P target/linux/generic/pending-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/pending-${KERNEL_VERSION}/613-netfilter_optional_tcp_window_check.patch
 #952和953采用lede的
-merge_package master https://github.com/coolsnowwolf/lede.git target/linux/generic/hack-${KERNEL_VERSION} target/linux/generic/hack-${KERNEL_VERSION}/952-add-net-conntrack-events-support-multiple-registrant.patch
-merge_package master https://github.com/coolsnowwolf/lede.git target/linux/generic/hack-${KERNEL_VERSION} target/linux/generic/hack-${KERNEL_VERSION}/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
+wget -P target/linux/generic/hack-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/hack-${KERNEL_VERSION}/952-add-net-conntrack-events-support-multiple-registrant.patch
+wget -P target/linux/generic/hack-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/hack-${KERNEL_VERSION}/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
 pushd feeds/luci
 patch -p1 <../.././diydata/patch/pkgs/firewall/luci/0002-luci-app-firewall-add-shortcut-fe-option.patch
 popd
@@ -233,7 +233,7 @@ wget -qO - https://github.com/openwrt/openwrt/commit/c21a3570.patch | patch -p1
 #patch -p1 <./diydata/patches/kernel-hack.patch
 
 # igc-fix
-#merge_package master https://github.com/coolsnowwolf/lede.git target/linux/x86/patches-${KERNEL_VERSION} target/linux/x86/patches-${KERNEL_VERSION}/996-intel-igc-i225-i226-disable-eee.patch
+wget -P target/linux/x86/patches-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/x86/patches-${KERNEL_VERSION}/996-intel-igc-i225-i226-disable-eee.patch
 # btf
 #cp -rf ./diydata/patch/kernel/btf/* ./target/linux/generic/hack-${KERNEL_VERSION}/
 
@@ -250,8 +250,8 @@ git clone https://github.com/QiuSimons/vmlinux-btf ./package/new/vmlinux-btf
 ### 获取额外的 LuCI 应用、主题和依赖 ###
 # RK
 #sed -i '/REQUIRE_IMAGE_METADATA/d' target/linux/rockchip/armv8/base-files/lib/upgrade/platform.sh
-#wget https://github.com/coolsnowwolf/lede/raw/refs/heads/master/target/linux/rockchip/patches-6.12/991-arm64-dts-rockchip-add-more-cpu-operating-points-for.patch -O target/linux/rockchip/patches-6.12/991.patch
-#wget https://github.com/coolsnowwolf/lede/raw/refs/heads/master/target/linux/rockchip/patches-6.12/992-rockchip-rk3399-overclock-to-2.2-1.8-GHz.patch -O target/linux/rockchip/patches-6.12/992.patch
+#wget https://github.com/coolsnowwolf/lede/raw/refs/heads/master/target/linux/rockchip/patches-${KERNEL_VERSION}/991-arm64-dts-rockchip-add-more-cpu-operating-points-for.patch -O target/linux/rockchip/patches-${KERNEL_VERSION}/991.patch
+#wget https://github.com/coolsnowwolf/lede/raw/refs/heads/master/target/linux/rockchip/patches-${KERNEL_VERSION}/992-rockchip-rk3399-overclock-to-2.2-1.8-GHz.patch -O target/linux/rockchip/patches-${KERNEL_VERSION}/992.patch
 
 # 更换 Node.js 版本
 rm -rf ./feeds/packages/lang/node
