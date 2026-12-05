@@ -8,5 +8,5 @@ KERNEL_HASH=`curl -s https://us.cooluc.com/kernel/v6.x/sha256sums.asc | grep lin
 TAG=`echo $KERNEL_VERSION | awk -F"." '{print $3}'`
 
 [ -z $TAG ] && TAG="" || TAG=.$TAG
-echo "LINUX_VERSION-6.6 = $TAG
-LINUX_KERNEL_HASH-$KERNEL_VERSION = $KERNEL_HASH" > $ROOT/kernel-6.6
+echo "LINUX_VERSION-6.12 = $TAG
+LINUX_KERNEL_HASH-$KERNEL_VERSION = $KERNEL_HASH" > $ROOT/kernel-6.12
