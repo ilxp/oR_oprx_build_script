@@ -214,18 +214,18 @@ sed -i 's/+luci-app-attendedsysupgrade//g' feeds/luci/collections/luci-nginx/Mak
 ### Shortcut-FE 部分 ###
 #cp -rf ./diydata/patch/sfe-v2/package ./package/new/shortcut-fe  #使用sbwml的sfe
 #merge_package master https://github.com/coolsnowwolf/lede.git  package/new package/qca/shortcut-fe
-#git clone https://git.cooluc.com/sbwml/shortcut-fe package/new/shortcut-fe
+git clone https://git.cooluc.com/sbwml/shortcut-fe package/new/shortcut-fe
 
 # patch Kernel 以支持 Shortcut-FE
 #952+953
 #cp -rf ./diydata/patch/kernel/sfe/* ./target/linux/generic/hack-${KERNEL_VERSION}/
-#wget -P target/linux/generic/pending-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/pending-${KERNEL_VERSION}/613-netfilter_optional_tcp_window_check.patch
+wget -P target/linux/generic/pending-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/pending-${KERNEL_VERSION}/613-netfilter_optional_tcp_window_check.patch
 #952和953采用lede的
-#wget -P target/linux/generic/hack-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/hack-${KERNEL_VERSION}/952-add-net-conntrack-events-support-multiple-registrant.patch
-#wget -P target/linux/generic/hack-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/hack-${KERNEL_VERSION}/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
-#pushd feeds/luci
-#patch -p1 <../.././diydata/patch/pkgs/firewall/luci/0002-luci-app-firewall-add-shortcut-fe-option.patch
-#popd
+wget -P target/linux/generic/hack-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/hack-${KERNEL_VERSION}/952-add-net-conntrack-events-support-multiple-registrant.patch
+wget -P target/linux/generic/hack-${KERNEL_VERSION}/ https://github.com/coolsnowwolf/lede/raw/master/target/linux/generic/hack-${KERNEL_VERSION}/953-net-patch-linux-kernel-to-support-shortcut-fe.patch
+pushd feeds/luci
+patch -p1 <../.././diydata/patch/pkgs/firewall/luci/0002-luci-app-firewall-add-shortcut-fe-option.patch
+popd
 
 ### Other Kernel Hack 部分 ###
 # make olddefconfig

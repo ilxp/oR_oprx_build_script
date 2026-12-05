@@ -347,10 +347,10 @@ CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_luci-app-wrtbwmon=n #采用bandix
 CONFIG_PACKAGE_luci-app-bandix=y
 
-# SFE 只使用fw3
-#CONFIG_PACKAGE_kmod-fast-classifier=y
-#CONFIG_PACKAGE_kmod-shortcut-fe=y 
-#CONFIG_PACKAGE_kmod-shortcut-fe-cm=y
+# SFE
+CONFIG_PACKAGE_kmod-fast-classifier=y
+CONFIG_PACKAGE_kmod-shortcut-fe=y 
+CONFIG_PACKAGE_kmod-shortcut-fe-cm=y
 
 #dns
 CONFIG_PACKAGE_luci-app-smartdns=n
