@@ -264,7 +264,7 @@ git clone https://github.com/sbwml/feeds_packages_lang_node -b packages-25.12 fe
 
 # 获取gn【官方无gn】
 rm -rf ./feeds/packages/devel/gn
-merge_package master https://github.com/immortalwrt/packages.git feeds/packages/devel packages/devel/gn
+merge_package master https://github.com/immortalwrt/packages.git feeds/packages/devel devel/gn
 
 # 解决apk安装信任问题
 pushd feeds/luci
@@ -348,7 +348,7 @@ find ./target/linux/ -name "config-${KERNEL_VERSION}" | xargs -I{} sh -c "echo '
 rm -rf .config
 sed -i 's,CONFIG_WERROR=y,# CONFIG_WERROR is not set,g' target/linux/generic/config-${KERNEL_VERSION}
 
-./scripts/feeds update -i
-./scripts/feeds install -a
+#./scripts/feeds update -i
+#./scripts/feeds install -a
 
 #exit 0
