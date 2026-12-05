@@ -338,7 +338,7 @@ fs.protected_symlinks=1
 fs.file-max=65535
 
 # --- BBRv3 拥塞控制 ---
-net.ipv4.tcp_congestion_control=bbr
+net.ipv4.tcp_congestion_control=bbr3
 net.core.default_qdisc=fq_codel
 
 # --- 连接跟踪防断流 (P2P优化) ---
@@ -432,7 +432,6 @@ cd - > /dev/null
 
 # 主题
 if [ -d "/www/luci-static/argon" ] && [ -z "$(uci -q get luci.main.pollinterval)" ]; then
-    #uci set luci.main.mediaurlbase='/luci-static/argon'
 	uci set luci.main.mediaurlbase='/luci-static/argon'
     uci set luci.main.pollinterval='3'
     uci commit luci
@@ -465,14 +464,13 @@ uci commit dropbear
 /etc/init.d/dropbear restart
 
 # ttyd 绑定 LAN
-uci set ttyd.@ttyd[0].interface='@lan'
+#uci set ttyd.@ttyd[0].interface='@lan'
 uci set ttyd.@ttyd[0].debug='0'
 uci commit ttyd
 /etc/init.d/ttyd restart
 cat > /etc/config/ttyd << 'EOF'
 config ttyd
 	option command '/bin/login -f root'
-	option interface '@lan'
 	option debug '0'
 EOF
 
