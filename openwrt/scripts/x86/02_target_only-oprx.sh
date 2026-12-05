@@ -436,17 +436,17 @@ rm -rf package/new/OpenClash
 rm -rf package/openwrt_helloworld/luci-app-openclash
 #sed -i '$a src-git openclash https://github.com/vernesong/OpenClash.git' feeds.conf.default
 #注意master对应core打分master的分支，dev对应core的dev，
-git clone -b master --single-branch https://github.com/vernesong/OpenClash.git  package/diy/openclash
+#git clone -b master --single-branch https://github.com/vernesong/OpenClash.git  package/diy/openclash
 # 添加内核（新版只支持meta内核）
-wget https://github.com/vernesong/OpenClash/raw/core/master/meta/clash-linux-amd64-v1.tar.gz&&tar -zxvf *.tar.gz
-chmod 0755 clash
-rm -rf *.tar.gz&&mkdir -p package/base-files/files/etc/openclash/core&&mv clash package/base-files/files/etc/openclash/core/clash_meta
-chmod +x package/base-files/files/etc/openclash/core/clash*
+#wget https://github.com/vernesong/OpenClash/raw/core/master/meta/clash-linux-amd64-v1.tar.gz&&tar -zxvf *.tar.gz
+#chmod 0755 clash
+#rm -rf *.tar.gz&&mkdir -p package/base-files/files/etc/openclash/core&&mv clash package/base-files/files/etc/openclash/core/clash_meta
+#chmod +x package/base-files/files/etc/openclash/core/clash*
 ##FQ全部调到VPN菜单
-sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/controller/*.lua
-sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/*.lua
-sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/model/cbi/openclash/*.lua
-sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/view/openclash/*.htm
+#sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/controller/*.lua
+#sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/*.lua
+#sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/model/cbi/openclash/*.lua
+#sed -i 's/services/vpn/g' package/diy/openclash/luci-app-openclash/luasrc/view/openclash/*.htm
 
 # DHDAXCW骷髅头的preset-clash-core.sh
 #mkdir -p package/base-files/files/etc/openclash/core
@@ -713,7 +713,7 @@ rm -rf package/new/luci-app-adguardhome
 #可以选择版本的luci-app-adguardhome
 #merge_package master https://github.com/Hyy2001X/AutoBuild-Packages.git package/new luci-app-adguardhome
 
-merge_package master https://github.com/immortalwrt/luci.git  package/new  applications/luci-app-adguardhome
+#merge_package master https://github.com/immortalwrt/luci.git  package/new  applications/luci-app-adguardhome
 #sed -i 's/+adguardhome/ /g' package/new/luci-app-adguardhome/Makefile
 
 #kiddin9的luci-app-adguardhome
@@ -728,10 +728,10 @@ merge_package master https://github.com/immortalwrt/luci.git  package/new  appli
 
 # 添加内核
 #v0.107.X内核
-latest_version="$(curl -s https://github.com/AdguardTeam/AdGuardHome/tags | grep -Eo "v[0-9\.]+\-*r*c*[0-9]*.tar.gz" | sed -n '/[0-9][0-9]/p' | sed -n 1p | sed 's/.tar.gz//g')"
-
+#latest_version="$(curl -s https://github.com/AdguardTeam/AdGuardHome/tags | grep -Eo "v[0-9\.]+\-*r*c*[0-9]*.tar.gz" | sed -n '/[0-9][0-9]/p' | sed -n 1p | sed 's/.tar.gz//g')"
 #v0.108.X内核，api里面没有v0.107.
 #latest_version="$(curl -s https://api.github.com/repos/AdguardTeam/AdGuardHome/tags | grep -Eo "v0.108.0-b.+[0-9\.]" | head -n 1)"
+
 #解压缩
 #wget https://github.com/AdguardTeam/AdGuardHome/releases/download/${latest_version}/AdGuardHome_linux_amd64.tar.gz&&tar -zxvf *.tar.gz
 #chmod 0755 AdGuardHome
@@ -746,7 +746,7 @@ latest_version="$(curl -s https://github.com/AdguardTeam/AdGuardHome/tags | grep
 #git clone -b main --single-branch https://github.com/ilxp/opensslw.git  package/libs/openssl
 
 #merge_package main https://github.com/ilxp/luci-app-ikoolproxy.git package/new luci-app-ikoolproxy
-git clone -b main --single-branch https://github.com/ilxp/luci-app-ikoolproxy.git package/diy/luci-app-ikoolproxy
+#git clone -b main --single-branch https://github.com/ilxp/luci-app-ikoolproxy.git package/diy/luci-app-ikoolproxy
 
 git clone -b main --single-branch https://github.com/ilxp/admask-openwrt.git package/diy/admask-openwrt
 
@@ -756,13 +756,10 @@ git clone -b main --single-branch https://github.com/ilxp/admask-openwrt.git pac
 #七、管控相关
 #1） APP 过滤
 git clone -b master --depth 1 https://github.com/destan19/OpenAppFilter.git package/diy/OpenAppFilter
-sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/*.lua  #新版不能移动，否则没有数据
+#sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/*.lua  #新版不能移动，否则没有数据
 
 #git clone -b master --depth 1 https://github.com/sbwml/OpenAppFilter.git  package/diy/OpenAppFilter
 #sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/root/usr/share/luci/menu.d/luci-app-oaf.json
-
-#git clone -b master --depth 1 https://github.com/QiuSimons/OpenAppFilter-destan19  package/diy/OpenAppFilter
-#sed -i 's/services/control/g' package/diy/OpenAppFilter/luci-app-oaf/luasrc/controller/appfilter.lua
 
 #更新特征库
 pushd package/diy/OpenAppFilter
@@ -788,36 +785,6 @@ merge_package main https://github.com/Lienol/openwrt-package.git package/new luc
 
 #采用我自己的controlplus
 git clone -b main https://github.com/ilxp/controlplus-openwrt  package/diy/controlplus-openwrt
-
-#zxlhhyccc大佬的 修复无法运行问题。
-#时间控制accesscontrol,timecontrol网络唤醒wolplus，访问限制webrestriction， 过滤控制weburl
-#merge_package master https://github.com/zxlhhyccc/bf-package-master.git package/new zxlhhyccc/luci-app-wolplus lean/luci-app-accesscontrol zxlhhyccc/luci-app-control-webrestriction
-#sed -i 's/services/control/g' package/new/luci-app-accesscontrol/luasrc/controller/mia.lua
-#sed -i 's/Internet Access Schedule Control/上网时间控制/g' package/new/luci-app-accesscontrol/luasrc/controller/mia.lua
-
-#sed -i 's/Control/管控/g' package/lienol/luci-app-control-webrestriction/luasrc/controller/webrestriction.lua
-#sed -i 's/Control/管控/g' package/lienol/luci-app-control-weburl/luasrc/controller/weburl.lua
-#sed -i 's/Internet Time Control/上网时间控制/g' package/lienol/luci-app-timecontrol/luasrc/controller/timecontrol.lua
-#sed -i 's/Control/管控/g' package/lienol/luci-app-timecontrol/luasrc/controller/timecontrol.lua
-#sed -i 's/Control/管控/g' package/lienol/luci-app-control-timewol/luasrc/controller/timewol.lua
-#sed -i 's/File Browser/文件浏览器/g' package/lienol/luci-app-filebrowser/luasrc/controller/filebrowser.lua
-
-#Lienol大佬的，无法运行
-#merge_package main https://github.com/Lienol/openwrt-package.git package/new luci-app-control-webrestriction luci-app-control-weburl luci-app-timecontrol luci-app-control-timewol luci-app-filebrowser
-#sed -i 's/Access Control/访问限制/g' package/new/luci-app-control-webrestriction/luasrc/controller/webrestriction.lua
-#sed -i 's/Control/管控/g' package/new/luci-app-control-webrestriction/luasrc/controller/webrestriction.lua
-#sed -i 's/Control/管控/g' package/new/luci-app-control-weburl/luasrc/controller/weburl.lua
-#sed -i 's/Internet Time Control/上网时间控制/g' package/new/luci-app-timecontrol/luasrc/controller/timecontrol.lua
-#sed -i 's/Control/管控/g' package/new/luci-app-timecontrol/luasrc/controller/timecontrol.lua
-#sed -i 's/Control/管控/g' package/new/luci-app-control-timewol/luasrc/controller/timewol.lua
-#sed -i 's/File Browser/文件浏览器/g' package/new/luci-app-filebrowser/luasrc/controller/filebrowser.lua
-
-#采用lean的上网时间控制（23.05分支luci一直显示收集信息） 采用timecontrol
-#rm -rf feeds/luci/applications/luci-app-accesscontrol
-#sed -i 's/services/control/g' feeds/luci/applications/luci-app-accesscontrol/luasrc/controller/mia.lua
-#merge_package openwrt-23.05 https://github.com/coolsnowwolf/luci.git  package/new applications/luci-app-accesscontrol
-#sed -i 's/services/control/g' package/new/luci-app-accesscontrol/luasrc/controller/mia.lua
-#sed -i 's/Internet Access Schedule Control/上网时间控制/g' package/new/luci-app-accesscontrol/luasrc/controller/mia.lua
 
 #八、其他luci-app
 #1、turboacc去dns
@@ -874,24 +841,24 @@ sed -i 's/services/vpn/g' package/new/luci-app-zerotier/root/usr/share/luci/menu
 
 #7、终端ZSH工具
 # DHDAXCW骷髅头的preset-terminal-tools.sh
-mkdir -p files/root
-pushd files/root
+#mkdir -p files/root
+#pushd files/root
 ## Install oh-my-zsh
 # Clone oh-my-zsh repository
-git clone https://github.com/ohmyzsh/ohmyzsh ./.oh-my-zsh
+#git clone https://github.com/ohmyzsh/ohmyzsh ./.oh-my-zsh
 # Install extra plugins
-git clone https://github.com/zsh-users/zsh-autosuggestions ./.oh-my-zsh/custom/plugins/zsh-autosuggestions
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ./.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
-git clone https://github.com/zsh-users/zsh-completions ./.oh-my-zsh/custom/plugins/zsh-completions
+#git clone https://github.com/zsh-users/zsh-autosuggestions ./.oh-my-zsh/custom/plugins/zsh-autosuggestions
+#git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ./.oh-my-zsh/custom/plugins/zsh-syntax-highlighting
+#git clone https://github.com/zsh-users/zsh-completions ./.oh-my-zsh/custom/plugins/zsh-completions
 # Get .zshrc dotfile
-cp ../.././diydata/data/zsh/.zshrc .
-popd
+#cp ../.././diydata/data/zsh/.zshrc .
+#popd
 # Change default shell to zsh将系统/bin/ash/改为/usr/bin/zsh
-sed -i 's/\/bin\/ash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd 
-sed -i 's/\/bin\/bash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
+#sed -i 's/\/bin\/ash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd 
+#sed -i 's/\/bin\/bash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
 
 #sbwml大神已经改成bash了。所以将bash改为zsh
-sed -i 's/\/bin\/bash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
+#sed -i 's/\/bin\/bash/\/usr\/bin\/zsh/g' package/base-files/files/etc/passwd
 
 #8、Docker 容器  js
 # sbwml大神 【yaof使用sbwml的最新】
