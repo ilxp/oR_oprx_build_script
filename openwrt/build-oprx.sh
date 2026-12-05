@@ -241,6 +241,34 @@ else
     git branch | awk '{print $2}' > version.txt
 fi
 
+# feeds mirror
+if [ "$1" = "rc2" ]; then
+    packages="^$(grep packages feeds.conf.default | awk -F^ '{print $2}')"
+    luci="^$(grep luci feeds.conf.default | awk -F^ '{print $2}')"
+    routing="^$(grep routing feeds.conf.default | awk -F^ '{print $2}')"
+    telephony="^$(grep telephony feeds.conf.default | awk -F^ '{print $2}')"
+else
+    packages=";$branch"
+    luci=";$branch"
+    routing=";$branch"
+    telephony=";$branch"
+fi
+cat > feeds.conf <<EOF
+src-git packages https://$code_mirror/openwrt/packages.git$packages
+src-git luci https://$code_mirror/openwrt/luci.git$luci
+src-git routing https://$code_mirror/openwrt/routing.git$routing
+src-git telephony https://$code_mirror/openwrt/telephony.git$telephony
+EOF
+
+# Init feeds
+[ "$(whoami)" = "runner" ] && group "feeds update -a"
+./scripts/feeds update -a
+[ "$(whoami)" = "runner" ] && endgroup
+
+[ "$(whoami)" = "runner" ] && group "feeds install -a"
+./scripts/feeds install -a
+[ "$(whoami)" = "runner" ] && endgroup
+
 # loader dl
 if [ -f ../dl.gz ]; then
     tar xf ../dl.gz -C .

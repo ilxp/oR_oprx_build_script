@@ -114,8 +114,8 @@ sed -i 's/Os/O2/g' include/target.mk
 #sed -i '$asrc-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12' feeds.conf.default
 
 # 更新 Feeds
-./scripts/feeds update -a
-./scripts/feeds install -a
+#./scripts/feeds update -a
+#./scripts/feeds install -a
 
 # 定义预期的内核版本
 SUPPORTED_KERNEL="6.12"
