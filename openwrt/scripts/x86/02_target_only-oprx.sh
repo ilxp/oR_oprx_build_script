@@ -473,11 +473,11 @@ rm -rf package/openwrt_helloworld/luci-app-homeproxy
 rm -rf ./feeds/packages/net/sing-box
 #git clone --depth=1 https://github.com/immortalwrt/homeproxy.git package/diy/luci-app-homeproxy
 #merge_package v5 https://github.com/sbwml/openwrt_helloworld.git package/new chinadns-ng
-#merge_package v5 https://github.com/sbwml/openwrt_helloworld.git package/new sing-box
+merge_package v5 https://github.com/sbwml/openwrt_helloworld.git package/new sing-box
 
 #采用VIKINGYFY的【推荐】
 merge_package main https://github.com/VIKINGYFY/packages.git package/diy luci-app-homeproxy
-merge_package main https://github.com/VIKINGYFY/packages.git package/diy sing-box
+#merge_package main https://github.com/VIKINGYFY/packages.git package/diy sing-box 
 #移动到VPN栏目
 sed -i 's/services/vpn/g' package/diy/luci-app-homeproxy/root/usr/share/luci/menu.d/luci-app-homeproxy.json
 
