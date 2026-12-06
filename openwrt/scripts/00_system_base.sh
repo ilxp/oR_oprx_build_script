@@ -343,8 +343,8 @@ merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 p
 # 默认开启 Irqbalance
 #sed -i "s/enabled '0'/enabled '1'/g" feeds/packages/utils/irqbalance/files/irqbalance.config
 
-#将ash改为bash：
-sed -i 's/\/bin\/ash/\/usr\/bin\/bash/g' package/base-files/files/etc/passwd
+# 默认 shell 为 bash
+sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 
 # 使用 TEO CPU 空闲调度器
 CONFIG_CONTENT='

@@ -463,16 +463,17 @@ uci set dropbear.@dropbear[0].Interface='lan'
 uci commit dropbear
 /etc/init.d/dropbear restart
 
-# ttyd 绑定 LAN
+# ttyd 不绑定 LAN
 #uci set ttyd.@ttyd[0].interface='@lan'
-uci set ttyd.@ttyd[0].debug='0'
-uci commit ttyd
-/etc/init.d/ttyd restart
+#uci set ttyd.@ttyd[0].debug='0'
+#uci commit ttyd
 cat > /etc/config/ttyd << 'EOF'
 config ttyd
 	option command '/bin/login -f root'
+	option interface '@lan'
 	option debug '0'
 EOF
+/etc/init.d/ttyd restart
 
 # 禁用 openssh-server，避免与 dropbear 抢 22 端口
 /etc/init.d/sshd stop 2>/dev/null
