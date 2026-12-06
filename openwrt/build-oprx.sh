@@ -134,7 +134,7 @@ case "$2" in
 esac
 export platform toolchain_arch
 
-# gcc14 & 15
+# gcc14 & 15 【默认14】
 if [ "$USE_GCC13" = y ]; then
     export USE_GCC13=y gcc_version=13
 elif [ "$USE_GCC14" = y ]; then
@@ -144,9 +144,10 @@ elif [ "$USE_GCC15" = y ]; then
 elif [ "$USE_GCC16" = y ]; then
     export USE_GCC16=y gcc_version=16
 else
-    export USE_GCC15=y gcc_version=15
+    export USE_GCC14=y gcc_version=14
 fi
 [ "$ENABLE_MOLD" = y ] && export ENABLE_MOLD=y
+
 
 # build.sh flags
 export \
