@@ -129,7 +129,7 @@ merge_package main https://github.com/ilxp/oR_oprx_build_script ./diydata openwr
 cp -rf ./diydata/data/files ./package/base-files/
 #cp -rf ./diydata/data/files  files
 #自定义app
-cp -rf ./diydata/data/app/*  ./
+#cp -rf ./diydata/data/app/*  ./
 #初始化文件
 
 #克隆default-settings
