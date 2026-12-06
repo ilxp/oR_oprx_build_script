@@ -463,7 +463,7 @@ uci set dropbear.@dropbear[0].Interface='lan'
 uci commit dropbear
 /etc/init.d/dropbear restart
 
-# ttyd 不绑定 LAN
+# ttyd 绑定 LAN
 #uci set ttyd.@ttyd[0].interface='@lan'
 #uci set ttyd.@ttyd[0].debug='0'
 #uci commit ttyd
