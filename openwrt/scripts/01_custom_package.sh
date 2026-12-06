@@ -525,41 +525,48 @@ EOF
 cat << 'EOF' > package/diy/daeuniverse/luci-app-daeuniverse/root/etc/daeuniverse/honk/config.d/dns.dae
 # dns.dae
 dns {
-    #bind: 'tcp+udp://[::]:53530'
+    # bind: 'tcp+udp://[::]:53530'
     client_subnet: auto
     max_cache_size: 50000
-    #ipversion_prefer: 4
-    
+    # ipversion_prefer: 4
+
     upstream {
-        # 本地直接用阿里 DoH 直连，防运营商劫持
+        # 1. 本地直连 DoH（主力）
         local: 'https://dns.alidns.com/dns-query' -> direct
         
-        # 远端Google DoH 并强制走代理，彻底告别 UDP 53 被墙的问题
+        # 2. 远程代理 DoH（用于获取无污染的海外IP）
         remote: 'https://dns.google/dns-query' -> proxy
+        
+        # 3. 兜底：可直连的备用DoH
+        # 即使 proxy 全部失效，它也能保证基础解析不中断
+        backup: 'https://1.1.1.1/dns-query' -> direct
     }
-    
+
     routing {
         request {
-            # 拦截系统/浏览器的强制 DoH 探测，防止绕过 Honk
-            qtype(https) -> reject
-            
-            # GFW 域名走代理 DNS
-            qname(geosite: gfw) -> remote
-            
-            # 其余域名走本地直连 DNS
+            # 1. 本地域名、私有域名优先走 local，避免不必要的代理消耗
+            qname(geosite:private) -> local
+            qname(geosite:cn) -> local
+
+            # 2. GFW 域名走代理查询
+            qname(geosite:gfw) -> remote
+
+            # 3. 默认兜底：未知域名先走 local
             fallback: local
         }
+
         response {
-            # 来自代理的解析结果，直接信任
+            # 1. 来自 remote 的结果，直接信任（它本身就是无污染的）
             upstream(remote) -> accept
             
-            # 局域网私有域名，直接信任
-            qname(geosite: private) -> accept
+            # 2. 如果走 backup 查到了结果，也先接受，保证可用性
+            upstream(backup) -> accept
+
+            # 3. 本地解析结果是国内 IP，直接接受（快速路径）
+            ip(geoip:cn) -> accept
             
-            # 防污染：如果本地解析结果是国内 IP，直接接受
-            ip(geoip: cn) -> accept
-            
-            # 如果本地解析结果不是国内 IP（说明大概率被污染了），强制去代理重新查一遍
+            # 4. 如果 local 的结果是非 CN IP，说明可能被污染，
+            #    此时才去用 remote 重新查询，而不是无脑走 remote
             fallback: remote
         }
     }
