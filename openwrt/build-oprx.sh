@@ -272,10 +272,10 @@ else
     telephony=";$branch"
 fi
 cat > feeds.conf <<EOF
-src-git packages https://$code_mirror/openwrt/packages.git$packages
-src-git luci https://$code_mirror/openwrt/luci.git$luci
-src-git routing https://$code_mirror/openwrt/routing.git$routing
-src-git telephony https://$code_mirror/openwrt/telephony.git$telephony
+src-git packages https://$github/openwrt/packages.git$packages
+src-git luci https://$github/openwrt/luci.git$luci
+src-git routing https://$github/openwrt/routing.git$routing
+src-git telephony https://$github/openwrt/telephony.git$telephony
 EOF
 
 # Init feeds
