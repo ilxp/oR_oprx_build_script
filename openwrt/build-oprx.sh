@@ -292,27 +292,13 @@ if [ -f ../dl.gz ]; then
     tar xf ../dl.gz -C .
 fi
 
-
 ###############################################
 echo -e "\n${GREEN_COLOR}Patching ...${RES}\n"
-
-curl -sO $mirror/openwrt/scripts/00_system_base.sh
-curl -sO $mirror/openwrt/scripts/01_custom_package.sh
-
-chmod 0755 *sh
-bash 00_system_base.sh
-bash 01_custom_package.sh
-#bash 04_remove_upx.sh
-
-rm -f 0*-*.sh
-rm -rf ../master
 
 # scripts
 scripts=(
   00_system_base.sh
   01_custom_package.sh
-  03-convert_translation.sh
-  99_clean_build_cache.sh
 )
 for script in "${scripts[@]}"; do
   curl -sO "$mirror/openwrt/scripts/$script"
