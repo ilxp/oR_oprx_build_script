@@ -147,7 +147,7 @@ sed -i '/INSTALL_DIR.*\/etc\/hotplug\.d\/block/d' "$SED_FILE"
 sed -i '/INSTALL_BIN.*01-zram-tuning/d' "$SED_FILE"
 
 #复制default-settings文件
-cp -f ./diydata/data/default-settings-oR-yaof package/new/system-addon/files/zzz-default-settings
+cp -f ./diydata/data/default-settings-oR-oprx package/new/system-addon/files/zzz-default-settings
 
 # ================= 预先下载第三方源 Key 并打包进固件 =================
 echo -e "\n${GREEN_COLOR}Downloading custom feed keys...${RES}"

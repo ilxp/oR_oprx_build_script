@@ -524,13 +524,15 @@ cat /etc/sysupgrade.conf | sort | uniq > /tmp/tmp_sysupgrade_conf && cat /tmp/tm
 [ -f /usr/share/v2ray/geosite.dat ] && [ -d /etc/openclash ] && ln -sf /usr/share/v2ray/geosite.dat /etc/openclash/GeoSite.dat
 
 # ---------- 3.5 网络服务 ----------
-
 # UPnP（如存在）
 if [ -f /etc/config/upnpd ]; then
-    uci set upnpd.config.enabled='1'
-    uci set upnpd.config.external_iface="wan"
+    uci set upnpd.config.enabled='1'  
+    # 定为逻辑接口 wan，让系统自动处理底层映射（最稳）
+    uci set upnpd.config.external_iface='wan'
     uci commit upnpd
-    [ -x /etc/init.d/miniupnpd ] && service miniupnpd restart
+	# 【关键】千万不要在这里写 service miniupnpd restart
+    # 让 OpenWrt 的 procd 机制在网络就绪后自动启动它
+    #[ -x /etc/init.d/miniupnpd ] && /etc/init.d/miniupnpd restart
 fi
 
 # Android TV 时间同步
