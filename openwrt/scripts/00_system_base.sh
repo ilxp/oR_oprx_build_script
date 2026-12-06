@@ -117,8 +117,8 @@ sed -i 's/Os/O2/g' include/target.mk
 #./scripts/feeds update -a
 #./scripts/feeds install -a
 
-# 定义预期的内核版本
-SUPPORTED_KERNEL="6.12"
+# 获取内核版本【oprx-built里面已经定义】
+SUPPORTED_KERNEL="$kernel_version"
 
 current_version=$(sed -n 's/^KERNEL_PATCHVER:=//p' ./target/linux/rockchip/Makefile) # 如 6.12
 if [ -z "${current_version}" ]; then
