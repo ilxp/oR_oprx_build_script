@@ -473,7 +473,18 @@ config ttyd
 	option interface '@lan'
 	option debug '0'
 EOF
-/etc/init.d/ttyd restart
+# 延迟重启，等待网络接口 br-lan 就绪
+(
+    # 最多等待 10 秒，检查 br-lan 是否有了 IP
+    for i in $(seq 1 10); do
+        if ifstatus lan 2>/dev/null | grep -q '"up": true'; then
+            break
+        fi
+        sleep 1
+    done
+    # 网络就绪后再重启 ttyd
+    /etc/init.d/ttyd restart
+) >/dev/null 2>&1 &
 
 # 禁用 openssh-server，避免与 dropbear 抢 22 端口
 /etc/init.d/sshd stop 2>/dev/null

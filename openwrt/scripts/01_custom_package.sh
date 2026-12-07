@@ -477,16 +477,12 @@ merge_package main https://github.com/VIKINGYFY/packages.git package/diy luci-ap
 #移动到VPN栏目
 sed -i 's/services/vpn/g' package/diy/luci-app-homeproxy/root/usr/share/luci/menu.d/luci-app-homeproxy.json
 
-# 6、clashoo
-git clone --depth=1 https://github.com/kenzok8/openwrt-clashoo  package/diy/openwrt-clashoo
-sed -i 's/services/vpn/g' package/diy/openwrt-clashoo/luci-app-clashoo/root/usr/share/luci/menu.d/luci-app-clashoo.json
-
-# 7、honk & dae
+# 6、honk & dae
 # 1. 克隆源码
 git clone https://github.com/QiuSimons/luci-app-daeuniverse.git package/diy/daeuniverse
 # 2. 修改菜单归类（services -> vpn）
 sed -i 's/services/vpn/g' package/diy/daeuniverse/luci-app-daeuniverse/root/usr/share/luci/menu.d/luci-app-daeuniverse.json
-# 3. 覆盖默认的 config.dae 配置 ★
+# 3. 覆盖honk默认的 config.dae 配置 ★
 cat << 'EOF' > package/diy/daeuniverse/luci-app-daeuniverse/root/etc/daeuniverse/honk/config.dae
 # /etc/daeuniverse/honk/config.dae
 # Load all honk files placed in ./config.d/.
@@ -522,7 +518,7 @@ EOF
 
 # 覆盖原有的 dns.dae，修复上游连接问题，保留防污染逻辑
 cat << 'EOF' > package/diy/daeuniverse/luci-app-daeuniverse/root/etc/daeuniverse/honk/config.d/dns.dae
-# dns.dae
+# dns.honk
 dns {
     # bind: 'tcp+udp://[::]:53530'
     client_subnet: auto
@@ -571,7 +567,6 @@ dns {
     }
 }
 EOF
-
 
 #三）、istore应用商店
 rm -rf package/new/istore
@@ -805,8 +800,9 @@ git clone -b main https://github.com/ilxp/controlplus-openwrt  package/diy/contr
 #修改 bbr为bbr3
 #sed -i 's/kmod-tcp-bbr/kmod-tcp-bbr3/g' package/new/luci-app-turboacc/Makefile
 
+# 最新的acc
 #git clone --depth 1 https://github.com/Arthur97172/luci-app-turboacc.git  package/new/luci-app-turboacc
-git clone --depth 1 https://github.com/AA9skillz-BN/luci-app-zwrt-turboacc.git  package/new/luci-app-zwrt-turboacc
+#git clone --depth 1 https://github.com/AA9skillz-BN/luci-app-zwrt-turboacc.git  package/new/luci-app-zwrt-turboacc
 
 #2、京东签到 By Jerrykuku 作者已关闭了
 #git clone --depth 1 https://github.com/jerrykuku/node-request.git package/new/node-request
