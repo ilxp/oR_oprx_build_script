@@ -283,7 +283,7 @@ popd
 # fstool
 #wget -qO - https://github.com/coolsnowwolf/lede/commit/8a4db76.patch | patch -p1
 
-# Boost 通用即插即用
+# Boost 通用即插即用【已经无效】
 #rm -rf ./feeds/packages/net/miniupnpd
 #merge_package master https://github.com/openwrt/packages.git feeds/packages/net net/miniupnpd
 #mkdir -p feeds/packages/net/miniupnpd/patches
@@ -309,10 +309,21 @@ popd
 #patch -p1 <../.././diydata/patch/pkgs/miniupnpd/luci-upnp-support-force_forwarding-flag.patch
 #popd
 
-# sbwml的UPnP
+# sbwml的UPnP【可以用】
+#rm -rf feeds/{packages/net/miniupnpd,luci/applications/luci-app-upnp}
+#git clone https://git.cooluc.com/sbwml/miniupnpd feeds/packages/net/miniupnpd -b v2.3.9
+#git clone https://git.cooluc.com/sbwml/luci-app-upnp feeds/luci/applications/luci-app-upnp -b openwrt-24.10
+# 精简 UPnP 菜单名称
+#sed -i 's#\"title\": \"UPnP IGD \& PCP/NAT-PMP\"#\"title\": \"UPnP\"#g' feeds/luci/applications/luci-app-upnp/root/usr/share/luci/menu.d/luci-app-upnp.json
+#sed -i 's,UPnP IGD 和 PCP,UPnP,g' feeds/luci/applications/luci-app-upnp/po/zh_Hans/upnp.po
+
+#采用VIKINGYFY的UPnP
 rm -rf feeds/{packages/net/miniupnpd,luci/applications/luci-app-upnp}
-git clone https://git.cooluc.com/sbwml/miniupnpd feeds/packages/net/miniupnpd -b v2.3.9
-git clone https://git.cooluc.com/sbwml/luci-app-upnp feeds/luci/applications/luci-app-upnp -b openwrt-24.10
+merge_package main https://github.com/VIKINGYFY/packages.git feeds/packages/net miniupnpd
+merge_package main https://github.com/VIKINGYFY/packages.git feeds/luci/applications luci-app-upnp
+# 精简 UPnP 菜单名称
+sed -i 's#\"title\": \"UPnP IGD \& PCP\"#\"title\": \"UPnP\"#g' feeds/luci/applications/luci-app-upnp/root/usr/share/luci/menu.d/luci-app-upnp.json
+sed -i 's,UPnP IGD 和 PCP,UPnP,g' feeds/luci/applications/luci-app-upnp/po/zh_Hans/upnp.po
 
 # 动态DNS
 sed -i '/boot()/,+2d' feeds/packages/net/ddns-scripts/files/etc/init.d/ddns

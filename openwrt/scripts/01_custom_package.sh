@@ -473,8 +473,7 @@ rm -rf ./feeds/packages/net/sing-box
 #merge_package v5 https://github.com/sbwml/openwrt_helloworld.git package/new sing-box
 
 #采用VIKINGYFY的【推荐】
-merge_package main https://github.com/VIKINGYFY/packages.git package/diy luci-app-homeproxy
-merge_package main https://github.com/VIKINGYFY/packages.git package/diy sing-box 
+merge_package main https://github.com/VIKINGYFY/packages.git package/diy luci-app-homeproxy sing-box
 #移动到VPN栏目
 sed -i 's/services/vpn/g' package/diy/luci-app-homeproxy/root/usr/share/luci/menu.d/luci-app-homeproxy.json
 
@@ -806,6 +805,8 @@ git clone -b main https://github.com/ilxp/controlplus-openwrt  package/diy/contr
 #修改 bbr为bbr3
 #sed -i 's/kmod-tcp-bbr/kmod-tcp-bbr3/g' package/new/luci-app-turboacc/Makefile
 
+git clone --depth 1 https://github.com/Arthur97172/luci-app-turboacc.git  package/new/luci-app-turboacc
+#git clone --depth 1 https://github.com/AA9skillz-BN/luci-app-zwrt-turboacc.git  package/new/luci-app-zwrt-turboacc
 
 #2、京东签到 By Jerrykuku 作者已关闭了
 #git clone --depth 1 https://github.com/jerrykuku/node-request.git package/new/node-request
