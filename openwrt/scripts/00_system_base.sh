@@ -358,17 +358,24 @@ merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 p
 sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 
 # ============支持中文主机名称==============================
-# 0. BusyBox Fancy shell prompts（Shell 提示符支持 \h 的关键）
-sed -i 's/^BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT=.*/BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT=y/g' package/utils/busybox/Config-defaults.in
+# 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)
+# Fancy shell prompts（Shell 提示符解析 \h 的关键）
+sed -i '/config BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
 
-# 1. 开启 BusyBox 中文/Unicode 支持
-sed -i 's/^BUSYBOX_DEFAULT_UNICODE_SUPPORT=.*/BUSYBOX_DEFAULT_UNICODE_SUPPORT=y/g' package/utils/busybox/Config-defaults.in
-sed -i 's/^BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV=.*/BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV=n/g' package/utils/busybox/Config-defaults.in
-sed -i 's/^BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS=.*/BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS=y/g' package/utils/busybox/Config-defaults.in
-sed -i 's/^BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR=.*/BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR=0/g' package/utils/busybox/Config-defaults.in
+# 开启 Unicode 总开关、宽字符
+sed -i '/config BUSYBOX_DEFAULT_UNICODE_SUPPORT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
+sed -i '/config BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
+
+# 强制关闭环境变量检查（防止没设置 LANG 时中文变问号）
+sed -i '/config BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV/,/default/s/default .*/default n/' package/utils/busybox/Config-defaults.in
+
+# 强制设置 Unicode 范围限制为 0（支持所有字符）
+sed -i '/config BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR/,/default/s/default .*/default 0/' package/utils/busybox/Config-defaults.in
 
 echo "==== 检查 BusyBox Unicode 配置 ===="
-grep -E "BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
+# 使用 -A 1 连同下一行的 default 值一起打印，验证是否修改成功
+grep -A 1 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
+echo "===================================="
 
 # 2. 修改 LuCI 前端，放开主机名校验
 SYSTEM_JS=$(find feeds/ -name "system.js" -path "*/resources/view/system/*" | head -n 1)
@@ -379,14 +386,22 @@ fi
 
 VALIDATION_JS=$(find feeds/ -name "validation.js" -path "*/resources/*" | head -n 1)
 if [ -n "$VALIDATION_JS" ]; then
+    # 使用 | 作为分隔符避免斜杠转义问题
     sed -i 's|/\^\[a-zA-Z0-9_\]\+\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5]+$/|g' "$VALIDATION_JS"
     sed -i 's|/\^\[a-zA-Z0-9_\]\[a-zA-Z0-9_\\-\.\]\*\[a-zA-Z0-9\]\\\.\?\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5][a-zA-Z0-9_\\u4e00-\\u9fa5\\-.]*[a-zA-Z0-9\\u4e00-\\u9fa5]\\.?$/|g' "$VALIDATION_JS"
     echo "已修改 validation.js 允许主机名包含中文字符"
 fi
 
-# 3. Shell 环境变量
-echo "export LANG=zh_CN.UTF-8" >> package/base-files/files/etc/profile
-echo "export LC_ALL=zh_CN.UTF-8" >> package/base-files/files/etc/profile
+# 3. Shell 环境变量 (增加防重复追加的判断)
+PROFILE_FILE="package/base-files/files/etc/profile"
+if ! grep -q "export LANG=zh_CN.UTF-8" "$PROFILE_FILE" 2>/dev/null; then
+    echo "export LANG=zh_CN.UTF-8" >> "$PROFILE_FILE"
+    echo "export LC_ALL=zh_CN.UTF-8" >> "$PROFILE_FILE"
+    echo "已将 LANG/LC_ALL 追加到 profile"
+else
+    echo "profile 中已存在 LANG 设置，跳过"
+fi
+
 # ============中文主机名结束==============================
 
 # 使用 TEO CPU 空闲调度器
