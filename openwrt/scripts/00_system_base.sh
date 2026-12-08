@@ -374,7 +374,7 @@ sed -i '/config BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR/,/default/s/default .*/defa
 
 echo "==== 检查 BusyBox Unicode 配置 ===="
 # 使用 -A 1 连同下一行的 default 值一起打印，验证是否修改成功
-grep -A 1 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
+#grep -A 1 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
 grep -A 2 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in | grep "default"
 echo "===================================="
 
@@ -382,7 +382,7 @@ echo "===================================="
 SYSTEM_JS=$(find feeds/ -name "system.js" -path "*/resources/view/system/*" | head -n 1)
 if [ -n "$SYSTEM_JS" ]; then
     sed -i "s/o.datatype = 'hostname';/o.datatype = 'string';/g" "$SYSTEM_JS"
-    echo "已修改 system.js 的主机名校验为 string"
+    #echo "已修改 system.js 的主机名校验为 string"
 fi
 
 VALIDATION_JS=$(find feeds/ -name "validation.js" -path "*/resources/*" | head -n 1)
@@ -390,7 +390,7 @@ if [ -n "$VALIDATION_JS" ]; then
     # 使用 | 作为分隔符避免斜杠转义问题
     sed -i 's|/\^\[a-zA-Z0-9_\]\+\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5]+$/|g' "$VALIDATION_JS"
     sed -i 's|/\^\[a-zA-Z0-9_\]\[a-zA-Z0-9_\\-\.\]\*\[a-zA-Z0-9\]\\\.\?\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5][a-zA-Z0-9_\\u4e00-\\u9fa5\\-.]*[a-zA-Z0-9\\u4e00-\\u9fa5]\\.?$/|g' "$VALIDATION_JS"
-    echo "已修改 validation.js 允许主机名包含中文字符"
+    #echo "已修改 validation.js 允许主机名包含中文字符"
 fi
 
 # 3. Shell 环境变量 (增加防重复追加的判断)
@@ -398,7 +398,7 @@ PROFILE_FILE="package/base-files/files/etc/profile"
 if ! grep -q "export LANG=zh_CN.UTF-8" "$PROFILE_FILE" 2>/dev/null; then
     echo "export LANG=zh_CN.UTF-8" >> "$PROFILE_FILE"
     echo "export LC_ALL=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    echo "已将 LANG/LC_ALL 追加到 profile"
+    #echo "已将 LANG/LC_ALL 追加到 profile"
 else
     echo "profile 中已存在 LANG 设置，跳过"
 fi
