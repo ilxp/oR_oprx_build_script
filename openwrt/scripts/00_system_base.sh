@@ -403,6 +403,19 @@ else
     echo "profile 中已存在 LANG 设置，跳过"
 fi
 
+# 4. 修改 DHCP 静态租约页面，放开主机名校验
+# ---------------------------------------------------------
+DHCP_JS=$(find feeds/ package/ -name "dhcp.js" -path "*network*" | head -n 1)
+if [ -n "$DHCP_JS" ]; then
+    echo "找到 DHCP 页面文件: $DHCP_JS"
+    # 注释掉 validateHostname 校验调用
+    sed -i "s/so.validate = validateHostname;/\/\/ so.validate = validateHostname;/g" "$DHCP_JS"
+    # 兼容可能存在的 datatype 校验
+    sed -i "s/so.datatype = 'hostname';/so.datatype = 'string';/g" "$DHCP_JS"
+    echo "已修改 dhcp.js，禁用 validateHostname 校验"
+else
+    echo "未找到 dhcp.js 文件，请检查 feeds 路径！"
+fi
 # ============中文主机名结束==============================
 
 # 使用 TEO CPU 空闲调度器

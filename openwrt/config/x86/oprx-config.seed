@@ -30,23 +30,27 @@ CONFIG_TOOLCHAINOPTS=y
 ### ZLIB
 CONFIG_ZLIB_OPTIMIZE_SPEED=y
 
-# DAE & honk
+# Honk / eBPF 透明代理编译配置
+# --- 构建工具链与软件包 ---
 CONFIG_BPF_TOOLCHAIN_HOST=y
-CONFIG_PACKAGE_vmlinux-btf=y
+# CONFIG_PACKAGE_vmlinux-btf=y  # 移除：内核 BTF 由下面 KERNEL_DEBUG_INFO_BTF 直接提供
 CONFIG_PACKAGE_kmod-xdp-sockets-diag=y
-CONFIG_PACKAGE_luci-app-daeuniverse=y
-CONFIG_PACKAGE_dae=y
+CONFIG_PACKAGE_luci-app-daeuniverse=n
+CONFIG_PACKAGE_dae=n
 CONFIG_PACKAGE_honk=y
-
-# 开启内核调试信息
+CONFIG_PACKAGE_luci-app-honk=y
+# --- 内核 BTF 与调试信息 (核心) ---
 CONFIG_KERNEL_DEBUG_INFO=y
 CONFIG_KERNEL_DEBUG_INFO_BTF=y
 CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
-
-# 须关闭此选项，否则 BTF 会被静默裁剪掉！
+# 关键：必须关闭此选项，否则 BTF 会被静默裁剪
 # CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
-
-# 解决 initramfs 内核 BTF 不一致问题
+# --- eBPF 运行时内核依赖 (Honk 运行必需) ---
+CONFIG_KERNEL_BPF_SYSCALL=y
+CONFIG_KERNEL_BPF_JIT=y
+CONFIG_KERNEL_NET_ACT_BPF=y
+CONFIG_KERNEL_BPF_EVENTS=y
+# --- 其他 ---
 CONFIG_RD_XZ=y
 
 # SAVING RAM FOR DAE

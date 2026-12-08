@@ -479,9 +479,9 @@ sed -i 's/services/vpn/g' package/diy/luci-app-homeproxy/root/usr/share/luci/men
 
 # 6、honk & dae
 # 1. 克隆源码
-git clone https://github.com/QiuSimons/luci-app-daeuniverse.git package/diy/daeuniverse
+#git clone https://github.com/QiuSimons/luci-app-daeuniverse.git package/diy/daeuniverse
 # 2. 修改菜单归类（services -> vpn）
-sed -i 's/services/vpn/g' package/diy/daeuniverse/luci-app-daeuniverse/root/usr/share/luci/menu.d/luci-app-daeuniverse.json
+#sed -i 's/services/vpn/g' package/diy/daeuniverse/luci-app-daeuniverse/root/usr/share/luci/menu.d/luci-app-daeuniverse.json
 # 3. 覆盖honk默认的 config.dae 配置 ★
 cat << 'EOF' > package/diy/daeuniverse/luci-app-daeuniverse/root/etc/daeuniverse/honk/config.dae
 # /etc/daeuniverse/honk/config.dae
@@ -567,6 +567,13 @@ dns {
     }
 }
 EOF
+
+# 7、单独的honk
+git clone https://github.com/szwjp/luci-app-honk.git package/diy/honk-openwrt
+# 修改菜单归类（services -> vpn）
+sed -i 's/services/vpn/g' package/diy/honk-openwrt/luci-app-honk/root/usr/share/luci/menu.d/luci-app-honk.json
+# 修改默认路由兜底：将 fallback: direct 改为 fallback: proxy
+sed -i 's/fallback: direct/fallback: proxy/g' package/diy/honk-openwrt/honk/files/config.dae
 
 #三）、istore应用商店
 rm -rf package/new/istore
