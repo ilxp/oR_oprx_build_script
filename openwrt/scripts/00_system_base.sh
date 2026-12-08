@@ -382,15 +382,13 @@ echo "===================================="
 SYSTEM_JS=$(find feeds/ -name "system.js" -path "*/resources/view/system/*" | head -n 1)
 if [ -n "$SYSTEM_JS" ]; then
     sed -i "s/o.datatype = 'hostname';/o.datatype = 'string';/g" "$SYSTEM_JS"
-    #echo "已修改 system.js 的主机名校验为 string"
 fi
 
 VALIDATION_JS=$(find feeds/ -name "validation.js" -path "*/resources/*" | head -n 1)
 if [ -n "$VALIDATION_JS" ]; then
-    # 使用 | 作为分隔符避免斜杠转义问题
-    sed -i 's|/\^\[a-zA-Z0-9_\]\+\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5]+$/|g' "$VALIDATION_JS"
-    sed -i 's|/\^\[a-zA-Z0-9_\]\[a-zA-Z0-9_\\-\.\]\*\[a-zA-Z0-9\]\\\.\?\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5][a-zA-Z0-9_\\u4e00-\\u9fa5\\-.]*[a-zA-Z0-9\\u4e00-\\u9fa5]\\.?$/|g' "$VALIDATION_JS"
-    #echo "已修改 validation.js 允许主机名包含中文字符"
+    # 极其稳妥的替换：直接找到主机名校验所依赖的字符集，把中文加进去
+    sed -i 's/a-zA-Z0-9_/a-zA-Z0-9_\\u4e00-\\u9fa5/g' "$VALIDATION_JS"
+    echo "已修改 validation.js 允许主机名包含中文字符"
 fi
 
 # 3. Shell 环境变量 (增加防重复追加的判断)
@@ -403,16 +401,16 @@ else
     echo "profile 中已存在 LANG 设置，跳过"
 fi
 
-# 4. 修改 DHCP 静态租约页面，放开主机名校验
+# 4. 修改 DHCP 页面，放开所有主机名校验（包含静态租约和 DNS 主机记录）
 # ---------------------------------------------------------
 DHCP_JS=$(find feeds/ package/ -name "dhcp.js" -path "*network*" | head -n 1)
 if [ -n "$DHCP_JS" ]; then
     echo "找到 DHCP 页面文件: $DHCP_JS"
-    # 注释掉 validateHostname 校验调用
-    sed -i "s/so.validate = validateHostname;/\/\/ so.validate = validateHostname;/g" "$DHCP_JS"
-    # 兼容可能存在的 datatype 校验
-    sed -i "s/so.datatype = 'hostname';/so.datatype = 'string';/g" "$DHCP_JS"
-    echo "已修改 dhcp.js，禁用 validateHostname 校验"
+    # 暴力替换：不管变量名叫 so、o 还是 s，只要调用了 validateHostname，就统统改成 string
+    sed -i "s/\.validate = validateHostname;/.datatype = 'string';/g" "$DHCP_JS"
+    # 兼容可能直接写死的数据类型
+    sed -i "s/\.datatype = 'hostname';/.datatype = 'string';/g" "$DHCP_JS"
+    echo "已修改 dhcp.js，禁用所有 validateHostname 校验"
 else
     echo "未找到 dhcp.js 文件，请检查 feeds 路径！"
 fi
