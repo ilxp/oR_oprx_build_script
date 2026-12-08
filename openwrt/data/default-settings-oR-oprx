@@ -2,7 +2,7 @@
 # ============================================================
 # 99-default-settings — OpenWrt 首次启动一次性配置
 # 由 uci-defaults 机制执行，执行完自动删除
-#
+# 核心法则：只 commit，不 restart；只 disable，不 stop。
 # 分区：
 #   0. 基础环境
 #   1. 函数定义
@@ -215,7 +215,7 @@ uci set dnsmasq.filter_aaaa='0'
 uci commit dhcp
 sed -i '/log-facility/d' /etc/dnsmasq.conf
 echo "log-facility=/dev/null" >> /etc/dnsmasq.conf
-/etc/init.d/odhcpd restart
+#/etc/init.d/odhcpd restart
 
 # nanopi 网卡中断亲和性
 sed -i 's/eth1/eth1.*/g' /etc/hotplug.d/net/40-net-smp-affinity
@@ -391,9 +391,9 @@ apply_tcp_buffer
 # ---------- 2.6 服务管理 ----------
 
 # 核心服务保持运行
-/etc/init.d/shortcut-fe enable 2>/dev/null
-/etc/init.d/shortcut-fe start
-[ -x /etc/init.d/autocore ] && /etc/init.d/autocore restart
+#/etc/init.d/shortcut-fe enable 2>/dev/null
+#/etc/init.d/shortcut-fe start
+#[ -x /etc/init.d/autocore ] && /etc/init.d/autocore restart
 
 # 禁用不需要的服务
 for svc in php7-fastcgi php7-fpm php8-fastcgi php8-fpm \
@@ -403,9 +403,9 @@ for svc in php7-fastcgi php7-fpm php8-fastcgi php8-fpm \
     /etc/init.d/$svc stop 2>/dev/null
 done
 /etc/init.d/fa-rk3399-pwmfan disable 2>/dev/null
-/etc/init.d/fa-rk3399-pwmfan stop
+#/etc/init.d/fa-rk3399-pwmfan stop
 /etc/init.d/fa-rk3328-pwmfan disable 2>/dev/null
-/etc/init.d/fa-rk3328-pwmfan stop
+#/etc/init.d/fa-rk3328-pwmfan stop
 
 # 禁用自动启动
 uci -q del wrtbwmon.general.enabled 2>/dev/null
@@ -461,7 +461,6 @@ rm -f /www/luci-static/resources/view/status/include/80_upnp.js
 # dropbear 绑定 LAN
 uci set dropbear.@dropbear[0].Interface='lan'
 uci commit dropbear
-/etc/init.d/dropbear restart
 
 # ttyd 绑定 LAN
 #uci set ttyd.@ttyd[0].interface='@lan'
@@ -473,7 +472,6 @@ config ttyd
 	option interface '@lan'
 	option debug '0'
 EOF
-#/etc/init.d/ttyd restart
 
 # 禁用 openssh-server，避免与 dropbear 抢 22 端口
 /etc/init.d/sshd stop 2>/dev/null
@@ -486,7 +484,7 @@ uci set uhttpd.main.rfc1918_filter=0
 uci set uhttpd.main.redirect_https=0
 uci set uhttpd.main.http_keepalive=0
 uci commit uhttpd
-/etc/init.d/uhttpd restart
+#/etc/init.d/uhttpd restart
 
 # nginx（如存在）
 if [ -f /etc/nginx/restrict_locally ]; then
@@ -496,7 +494,7 @@ if [ -f /etc/nginx/restrict_locally ]; then
     uci add_list nginx._redirect2ssl.include='restrict_locally'
     uci add_list nginx._redirect2ssl.include='conf.d/*.locations'
     uci commit nginx
-    /etc/init.d/nginx restart
+    #/etc/init.d/nginx restart
 fi
 
 # ---------- 3.4 代理 ----------
@@ -557,7 +555,7 @@ crontab /etc/crontabs/root
 # cron 日志级别
 uci set system.@system[0].cronloglevel="9"
 uci commit system
-/etc/init.d/cron restart
+#/etc/init.d/cron restart
 
 # ---------- 3.7 Docker ----------
 
@@ -574,13 +572,13 @@ for mirror in dockerpull.com dockerproxy.net docker.m.daocloud.io; do
 done
 
 # Podman 停止并禁用
-/etc/init.d/podman stop 2>/dev/null
+#/etc/init.d/podman stop 2>/dev/null
 /etc/init.d/podman disable 2>/dev/null
 
 # dockerd：允许手动启动，但禁止开机自启
 uci set dockerd.globals.auto_start='1' 2>/dev/null
 uci commit dockerd 2>/dev/null
-/etc/init.d/dockerd stop 2>/dev/null
+#/etc/init.d/dockerd stop 2>/dev/null
 /etc/init.d/dockerd disable 2>/dev/null
 
 # Docker 防火墙规则
