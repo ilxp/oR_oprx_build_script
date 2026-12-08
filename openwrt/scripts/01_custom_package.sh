@@ -176,10 +176,6 @@ done
 #git clone https://github.com/sbwml/packages_utils_lrzsz package/new/lrzsz
 #merge_package master https://github.com/openwrt/packages.git feeds/packages/utils utils/lrzsz
 
-#删除编译依赖警告
-rm -rf feeds/packages/multimedia/gst1-plugins-base
-rm -rf feeds/packages/net/prosody
-
 #四、系统优化########
 
 #修改package/kernel/linux/modules
