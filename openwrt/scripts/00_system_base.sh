@@ -357,6 +357,38 @@ merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 p
 # 默认 shell 为 bash
 sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 
+# ============支持中文主机名称==============================
+# 0. BusyBox Fancy shell prompts（Shell 提示符支持 \h 的关键）
+sed -i 's/^BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT=.*/BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT=y/g' package/utils/busybox/Config-defaults.in
+
+# 1. 开启 BusyBox 中文/Unicode 支持
+sed -i 's/^BUSYBOX_DEFAULT_UNICODE_SUPPORT=.*/BUSYBOX_DEFAULT_UNICODE_SUPPORT=y/g' package/utils/busybox/Config-defaults.in
+sed -i 's/^BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV=.*/BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV=n/g' package/utils/busybox/Config-defaults.in
+sed -i 's/^BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS=.*/BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS=y/g' package/utils/busybox/Config-defaults.in
+sed -i 's/^BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR=.*/BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR=0/g' package/utils/busybox/Config-defaults.in
+
+echo "==== 检查 BusyBox Unicode 配置 ===="
+grep -E "BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
+
+# 2. 修改 LuCI 前端，放开主机名校验
+SYSTEM_JS=$(find feeds/ -name "system.js" -path "*/resources/view/system/*" | head -n 1)
+if [ -n "$SYSTEM_JS" ]; then
+    sed -i "s/o.datatype = 'hostname';/o.datatype = 'string';/g" "$SYSTEM_JS"
+    echo "已修改 system.js 的主机名校验为 string"
+fi
+
+VALIDATION_JS=$(find feeds/ -name "validation.js" -path "*/resources/*" | head -n 1)
+if [ -n "$VALIDATION_JS" ]; then
+    sed -i 's|/\^\[a-zA-Z0-9_\]\+\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5]+$/|g' "$VALIDATION_JS"
+    sed -i 's|/\^\[a-zA-Z0-9_\]\[a-zA-Z0-9_\\-\.\]\*\[a-zA-Z0-9\]\\\.\?\$/|/^[a-zA-Z0-9_\\u4e00-\\u9fa5][a-zA-Z0-9_\\u4e00-\\u9fa5\\-.]*[a-zA-Z0-9\\u4e00-\\u9fa5]\\.?$/|g' "$VALIDATION_JS"
+    echo "已修改 validation.js 允许主机名包含中文字符"
+fi
+
+# 3. Shell 环境变量
+echo "export LANG=zh_CN.UTF-8" >> package/base-files/files/etc/profile
+echo "export LC_ALL=zh_CN.UTF-8" >> package/base-files/files/etc/profile
+# ============中文主机名结束==============================
+
 # 使用 TEO CPU 空闲调度器
 CONFIG_CONTENT='
 CONFIG_CPU_IDLE_GOV_MENU=n
