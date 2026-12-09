@@ -42,21 +42,26 @@ CONFIG_PACKAGE_vmlinux-btf=y
 CONFIG_PACKAGE_dae=y
 CONFIG_PACKAGE_honk=y
 CONFIG_PACKAGE_luci-app-honk=n
-# --- 内核 BTF 与调试信息 (核心) ---
-CONFIG_KERNEL_DEBUG_INFO=y
-CONFIG_KERNEL_DEBUG_INFO_BTF=y
-CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
-CONFIG_KERNEL_FTRACE=y
-CONFIG_KERNEL_FUNCTION_TRACER=y
-CONFIG_KERNEL_DYNAMIC_FTRACE=y
 
-# 关键：必须关闭此选项，否则 BTF 会被静默裁剪
-# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
-# --- eBPF 运行时内核依赖 (Honk 运行必需) ---
-CONFIG_KERNEL_BPF_SYSCALL=y
-CONFIG_KERNEL_BPF_JIT=y
-CONFIG_KERNEL_NET_ACT_BPF=y
-CONFIG_KERNEL_BPF_EVENTS=y
+# --- eBPF 与透明代理内核依赖 (Honk 运行必需) ---
+CONFIG_KERNEL_BPF=y                     # 启用内核基础 BPF 支持
+CONFIG_KERNEL_BPF_SYSCALL=y             # 启用 BPF 系统调用
+CONFIG_KERNEL_BPF_JIT=y                 # 启用 BPF 即时编译器 (至关重要，否则性能极差)
+CONFIG_KERNEL_BPF_EVENTS=y              # 启用 BPF 事件
+CONFIG_KERNEL_NET_ACT_BPF=y             # 启用网络流量控制 BPF action (eBPF 挂载点)
+CONFIG_KERNEL_NET_CLS_ACT=y             # 启用网络分类器 (eBPF 挂载点)
+
+# --- BTF 调试信息 (Core 依赖) ---
+CONFIG_KERNEL_DEBUG_INFO_BTF=y          # 生成内核 BTF 信息 (必需)
+CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y  # 为内核模块生成 BTF 信息
+# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set  # 绝对不能开启，否则 BTF 会被裁剪
+
+# --- (可选) 内核追踪与诊断 ---
+# 如果你不需要 honk 的深度内核路由追踪诊断，下面三行可以不写，能加快编译和启动
+#CONFIG_KERNEL_FTRACE=y
+#CONFIG_KERNEL_FUNCTION_TRACER=y
+#CONFIG_KERNEL_DYNAMIC_FTRACE=y
+
 # --- 其他 ---
 CONFIG_RD_XZ=y
 
@@ -295,12 +300,6 @@ CONFIG_PACKAGE_kmod-crypto-xxhash=y
 
 #bbrv3 新版
 CONFIG_PACKAGE_tcp-bbr3=y
-
-#flowcone配置内核
-CONFIG_BPF=y
-CONFIG_BPF_SYSCALL=y
-CONFIG_NET_CLS_ACT=y
-CONFIG_DEBUG_INFO_BTF=y
 
 CONFIG_LUCI_CSSTIDY=n
 CONFIG_SIGNED_PACKAGES=n
