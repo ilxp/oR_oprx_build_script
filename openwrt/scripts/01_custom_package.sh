@@ -578,6 +578,8 @@ sed -i 's/fallback: direct/fallback: proxy/g' package/diy/honk-openwrt/honk/file
 sed -i 's#URL:=$(DOONA_SOURCE_URL)/$(DOONA_ARCHIVE)#URL:=$(DOONA_SOURCE_URL)#' package/diy/honk-openwrt/honk/Makefile
 # 【修复2】将默认的 SKIP 改为 OpenWrt 认可的 skip，跳过 hash 校验
 sed -i 's/?=SKIP/?=skip/g' package/diy/honk-openwrt/honk/Makefile
+# 【修复3】将 honk-core 的下载标签从 staging 改为 source-47758678884
+sed -i 's#releases/download/staging/#releases/download/source-47758678884/#' package/diy/honk-openwrt/honk/Makefile
 
 #三）、istore应用商店
 rm -rf package/new/istore
