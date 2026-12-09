@@ -245,7 +245,7 @@ sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/
 sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-pc.cfg
 
 #sed -i 's/+@KERNEL_DEBUG_INFO_BTF/+vmlinux-btf/' ./package/new/openwrt-einat-ebpf/Makefile
-git clone https://github.com/QiuSimons/vmlinux-btf ./package/new/vmlinux-btf
+#git clone https://github.com/QiuSimons/vmlinux-btf ./package/new/vmlinux-btf  #由KERNEL_DEBUG_INFO_BTF=y提供
 
 ### 获取额外的 LuCI 应用、主题和依赖 ###
 # RK

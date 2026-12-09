@@ -934,7 +934,7 @@ sed -i 's/services/system/g' package/diy/openwrt-gpsysupgrade/luci-app-gpsysupgr
 sed -i 's/services/system/g' package/diy/openwrt-gpsysupgrade/luci-app-gpsysupgrade/luasrc/view/admin_status/index/*.htm
 sed -i 's/services/system/g' package/diy/openwrt-gpsysupgrade/luci-app-gpsysupgrade/luasrc/view/gpsysupgrade/*.htm
 
-#2）onup
+#2）ONUP
 git clone -b main --single-branch https://github.com/ilxp/onup-openwrt.git  package/diy/onup-openwrt
 #将版本号以及固件的相关信息写入默认配置文件。
 #cat >> package/diy/onup-openwrt/onup/files/etc/onup/default <<EOF
@@ -1130,7 +1130,6 @@ git clone https://github.com/timsaya/openwrt-bandix  package/new/bandix
 
 #FlowCone 
 merge_package master https://github.com/QiuSimons/FlowCone.git  package/new/FlowCone openwrt
-git clone https://github.com/QiuSimons/vmlinux-btf package/new/vmlinux-btf
 
 ##########################################################################
 
