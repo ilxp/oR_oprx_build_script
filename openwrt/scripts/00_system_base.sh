@@ -416,6 +416,9 @@ else
 fi
 # ============中文主机名结束==============================
 
+# 移除 OpenWrt 25.12 默认的 APK 替换提示，保持 SSH 登录干净
+rm -f package/base-files/files/etc/profile.d/apk-cheatsheet.sh
+
 # 使用 TEO CPU 空闲调度器
 CONFIG_CONTENT='
 CONFIG_CPU_IDLE_GOV_MENU=n
