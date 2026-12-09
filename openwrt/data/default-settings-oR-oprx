@@ -391,9 +391,9 @@ apply_tcp_buffer
 # ---------- 2.6 服务管理 ----------
 
 # 核心服务保持运行
-#/etc/init.d/shortcut-fe enable 2>/dev/null
-#/etc/init.d/shortcut-fe start
-#[ -x /etc/init.d/autocore ] && /etc/init.d/autocore restart
+/etc/init.d/shortcut-fe enable 2>/dev/null
+/etc/init.d/shortcut-fe start
+[ -x /etc/init.d/autocore ] && /etc/init.d/autocore restart
 
 # 禁用不需要的服务
 for svc in php7-fastcgi php7-fpm php8-fastcgi php8-fpm \
@@ -422,7 +422,6 @@ cd - > /dev/null
 
 # rpcd 超时
 [ "$(uci -q get rpcd.@rpcd[0].timeout)" -lt 60 ] && uci set rpcd.@rpcd[0].timeout=60 && uci commit rpcd
-
 
 # ============================================================
 # 3. 应用配置
@@ -528,9 +527,7 @@ if [ -f /etc/config/upnpd ]; then
     # 定为逻辑接口 wan，让系统自动处理底层映射（最稳）
     uci set upnpd.config.external_iface='wan'
     uci commit upnpd
-	# 【关键】千万不要在这里写 service miniupnpd restart
-    # 让 OpenWrt 的 procd 机制在网络就绪后自动启动它
-    #[ -x /etc/init.d/miniupnpd ] && /etc/init.d/miniupnpd restart
+    [ -x /etc/init.d/miniupnpd ] && /etc/init.d/miniupnpd restart
 fi
 
 # Android TV 时间同步
