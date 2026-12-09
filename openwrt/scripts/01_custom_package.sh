@@ -576,6 +576,8 @@ sed -i 's/services/vpn/g' package/diy/honk-openwrt/luci-app-honk/root/usr/share/
 sed -i 's/fallback: direct/fallback: proxy/g' package/diy/honk-openwrt/honk/files/config.dae
 # 【修复】去除 Doona 下载 URL 重复拼接的文件名
 sed -i 's#URL:=$(DOONA_SOURCE_URL)/$(DOONA_ARCHIVE)#URL:=$(DOONA_SOURCE_URL)#' package/diy/honk-openwrt/honk/Makefile
+# 【修复2】将默认的 SKIP 改为 OpenWrt 认可的 skip，跳过 hash 校验
+sed -i 's/?=SKIP/?=skip/g' package/diy/honk-openwrt/honk/Makefile
 
 #三）、istore应用商店
 rm -rf package/new/istore
@@ -788,7 +790,8 @@ rm -rf feeds/luci/applications/luci-app-filebrowser
 rm -rf package/new/custom/luci-app-wolplus
 
 rm -rf feeds/luci/applications/luci-app-openvpn-server  #采用lienol的，会生成一个vpn的栏目
-merge_package main https://github.com/Lienol/openwrt-package.git package/new luci-app-openvpn-server
+#merge_package main https://github.com/Lienol/openwrt-package.git package/new luci-app-openvpn-server
+git clone -b main https://github.com/szwjp/luci-app-openvpn-server package/diy/luci-app-openvpn-server
 
 #采用我自己的controlplus
 git clone -b main https://github.com/ilxp/controlplus-openwrt  package/diy/controlplus-openwrt
