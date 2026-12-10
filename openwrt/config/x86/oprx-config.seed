@@ -56,11 +56,10 @@ CONFIG_KERNEL_DEBUG_INFO_BTF=y          # 生成内核 BTF 信息 (必需)
 CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y  # 为内核模块生成 BTF 信息
 # CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set  # 绝对不能开启，否则 BTF 会被裁剪
 
-# --- (可选) 内核追踪与诊断 ---
-# 如果你不需要 honk 的深度内核路由追踪诊断，下面三行可以不写，能加快编译和启动
-#CONFIG_KERNEL_FTRACE=y
-#CONFIG_KERNEL_FUNCTION_TRACER=y
-#CONFIG_KERNEL_DYNAMIC_FTRACE=y
+# --- 内核追踪与诊断 ---
+CONFIG_KERNEL_FTRACE=y
+CONFIG_KERNEL_FUNCTION_TRACER=y
+CONFIG_KERNEL_DYNAMIC_FTRACE=y
 
 # --- 其他 ---
 CONFIG_RD_XZ=y

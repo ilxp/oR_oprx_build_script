@@ -391,15 +391,15 @@ if [ -n "$VALIDATION_JS" ]; then
     echo "已修改 validation.js 允许主机名包含中文字符"
 fi
 
-# 3. Shell 环境变量 (增加防重复追加的判断)
-PROFILE_FILE="package/base-files/files/etc/profile"
-if ! grep -q "export LANG=zh_CN.UTF-8" "$PROFILE_FILE" 2>/dev/null; then
-    echo "export LANG=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    echo "export LC_ALL=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    #echo "已将 LANG/LC_ALL 追加到 profile"
-else
-    echo "profile 中已存在 LANG 设置，跳过"
-fi
+# 3. Shell 环境变量 (增加防重复追加的判断)【不再需要强行设置 LANG，BusyBox 已强制全局支持 Unicode，防止首次开机脚本卡顿2-3分钟】
+#PROFILE_FILE="package/base-files/files/etc/profile"
+#if ! grep -q "export LANG=zh_CN.UTF-8" "$PROFILE_FILE" 2>/dev/null; then
+    #echo "export LANG=zh_CN.UTF-8" >> "$PROFILE_FILE"
+    #echo "export LC_ALL=zh_CN.UTF-8" >> "$PROFILE_FILE"
+    ##echo "已将 LANG/LC_ALL 追加到 profile"
+#else
+    #echo "profile 中已存在 LANG 设置，跳过"
+#fi
 
 # 4. 修改 DHCP 页面，放开所有主机名校验（包含静态租约和 DNS 主机记录）
 # ---------------------------------------------------------
