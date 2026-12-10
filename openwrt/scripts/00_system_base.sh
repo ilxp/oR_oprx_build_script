@@ -344,10 +344,10 @@ sed -i '/boot()/,+2d' feeds/packages/net/ddns-scripts/files/etc/init.d/ddns
 # IPv6 兼容助手
 patch -p1 <./diydata/patch/pkgs/odhcp6c/1002-odhcp6c-support-dhcpv6-hotplug.patch
 # ODHCPD
-rm -rf ./package/network/services/odhcpd
-merge_package main https://github.com/openwrt/openwrt.git package/network/services package/network/services/odhcpd
-rm -rf ./package/network/ipv6/odhcp6c
-merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 package/network/ipv6/odhcp6c
+#rm -rf ./package/network/services/odhcpd
+#merge_package main https://github.com/openwrt/openwrt.git package/network/services package/network/services/odhcpd
+#rm -rf ./package/network/ipv6/odhcp6c
+#merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 package/network/ipv6/odhcp6c
 
 # watchcat
 #echo > ./feeds/packages/utils/watchcat/files/watchcat.config
