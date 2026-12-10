@@ -2,6 +2,7 @@
 # ============================================================
 # 99-default-settings — OpenWrt 首次启动一次性配置
 # 由 uci-defaults 机制执行，执行完自动删除
+#
 # 分区：
 #   0. 基础环境
 #   1. 函数定义
@@ -422,6 +423,7 @@ cd - > /dev/null
 # rpcd 超时
 [ "$(uci -q get rpcd.@rpcd[0].timeout)" -lt 60 ] && uci set rpcd.@rpcd[0].timeout=60 && uci commit rpcd
 
+
 # ============================================================
 # 3. 应用配置
 # ============================================================
@@ -459,8 +461,9 @@ rm -f /www/luci-static/resources/view/status/include/80_upnp.js
 # dropbear 绑定 LAN
 uci set dropbear.@dropbear[0].Interface='lan'
 uci commit dropbear
+/etc/init.d/dropbear restart
 
-# ttyd 绑定 LAN
+# ttyd 不绑定 LAN
 #uci set ttyd.@ttyd[0].interface='@lan'
 #uci set ttyd.@ttyd[0].debug='0'
 #uci commit ttyd
@@ -469,6 +472,7 @@ config ttyd
 	option command '/bin/login -f root'
 	option debug '0'
 EOF
+/etc/init.d/ttyd restart
 
 # 禁用 openssh-server，避免与 dropbear 抢 22 端口
 /etc/init.d/sshd stop 2>/dev/null
@@ -520,13 +524,13 @@ cat /etc/sysupgrade.conf | sort | uniq > /tmp/tmp_sysupgrade_conf && cat /tmp/tm
 [ -f /usr/share/v2ray/geosite.dat ] && [ -d /etc/openclash ] && ln -sf /usr/share/v2ray/geosite.dat /etc/openclash/GeoSite.dat
 
 # ---------- 3.5 网络服务 ----------
+
 # UPnP（如存在）
 if [ -f /etc/config/upnpd ]; then
-    uci set upnpd.config.enabled='1'  
-    # 定为逻辑接口 wan，让系统自动处理底层映射（最稳）
-    uci set upnpd.config.external_iface='wan'
+    uci set upnpd.config.enabled='1'
+    uci set upnpd.config.external_iface="wan"
     uci commit upnpd
-    [ -x /etc/init.d/miniupnpd ] && /etc/init.d/miniupnpd restart
+    [ -x /etc/init.d/miniupnpd ] && service miniupnpd restart
 fi
 
 # Android TV 时间同步
@@ -567,7 +571,7 @@ for mirror in dockerpull.com dockerproxy.net docker.m.daocloud.io; do
 done
 
 # Podman 停止并禁用
-#/etc/init.d/podman stop 2>/dev/null
+/etc/init.d/podman stop 2>/dev/null
 /etc/init.d/podman disable 2>/dev/null
 
 # dockerd：允许手动启动，但禁止开机自启
