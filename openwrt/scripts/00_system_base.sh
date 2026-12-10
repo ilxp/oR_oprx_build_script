@@ -357,64 +357,6 @@ merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 p
 # 默认 shell 为 bash
 sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 
-# ============支持中文主机名称==============================
-# 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)
-# Fancy shell prompts（Shell 提示符解析 \h 的关键）
-sed -i '/config BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
-
-# 开启 Unicode 总开关、宽字符
-sed -i '/config BUSYBOX_DEFAULT_UNICODE_SUPPORT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
-sed -i '/config BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
-
-# 强制关闭环境变量检查（防止没设置 LANG 时中文变问号）
-sed -i '/config BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV/,/default/s/default .*/default n/' package/utils/busybox/Config-defaults.in
-
-# 强制设置 Unicode 范围限制为 12799（0支持所有字符，12799。这个范围已经完美涵盖了中日韩常用汉字）
-sed -i '/config BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR/,/default/s/default .*/default 12799/' package/utils/busybox/Config-defaults.in
-
-echo "==== 检查 BusyBox Unicode 配置 ===="
-# 使用 -A 1 连同下一行的 default 值一起打印，验证是否修改成功
-#grep -A 1 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
-grep -A 2 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in | grep "default"
-echo "===================================="
-
-# 2. 修改 LuCI 前端，放开主机名校验
-SYSTEM_JS=$(find feeds/ -name "system.js" -path "*/resources/view/system/*" | head -n 1)
-if [ -n "$SYSTEM_JS" ]; then
-    sed -i "s/o.datatype = 'hostname';/o.datatype = 'string';/g" "$SYSTEM_JS"
-fi
-
-VALIDATION_JS=$(find feeds/ -name "validation.js" -path "*/resources/*" | head -n 1)
-if [ -n "$VALIDATION_JS" ]; then
-    # 极其稳妥的替换：直接找到主机名校验所依赖的字符集，把中文加进去
-    sed -i 's/a-zA-Z0-9_/a-zA-Z0-9_\\u4e00-\\u9fa5/g' "$VALIDATION_JS"
-    echo "已修改 validation.js 允许主机名包含中文字符"
-fi
-
-# 3. Shell 环境变量 (增加防重复追加的判断)【不再需要强行设置 LANG，BusyBox 已强制全局支持 Unicode，防止首次开机脚本卡顿2-3分钟】
-#PROFILE_FILE="package/base-files/files/etc/profile"
-#if ! grep -q "export LANG=zh_CN.UTF-8" "$PROFILE_FILE" 2>/dev/null; then
-    #echo "export LANG=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    #echo "export LC_ALL=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    ##echo "已将 LANG/LC_ALL 追加到 profile"
-#else
-    #echo "profile 中已存在 LANG 设置，跳过"
-#fi
-
-# 4. 修改 DHCP 页面，放开所有主机名校验（包含静态租约和 DNS 主机记录）
-# ---------------------------------------------------------
-DHCP_JS=$(find feeds/ package/ -name "dhcp.js" -path "*network*" | head -n 1)
-if [ -n "$DHCP_JS" ]; then
-    echo "找到 DHCP 页面文件: $DHCP_JS"
-    # 暴力替换：不管变量名叫 so、o 还是 s，只要调用了 validateHostname，就统统改成 string
-    sed -i "s/\.validate = validateHostname;/.datatype = 'string';/g" "$DHCP_JS"
-    # 兼容可能直接写死的数据类型
-    sed -i "s/\.datatype = 'hostname';/.datatype = 'string';/g" "$DHCP_JS"
-    echo "已修改 dhcp.js，禁用所有 validateHostname 校验"
-else
-    echo "未找到 dhcp.js 文件，请检查 feeds 路径！"
-fi
-# ============中文主机名结束==============================
 
 # 移除 OpenWrt 25.12 默认的 APK 替换提示，保持 SSH 登录干净
 rm -f package/base-files/files/etc/profile.d/apk-cheatsheet.sh
