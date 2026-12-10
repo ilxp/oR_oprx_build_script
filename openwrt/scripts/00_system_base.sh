@@ -390,28 +390,18 @@ if [ -n "$VALIDATION_JS" ]; then
     echo "已修改 validation.js 允许主机名包含中文字符"
 fi
 
-# 3. 修改 DHCP 页面，放开所有主机名校验（包含静态租约和 DNS 主机记录）
+# 3. 修改 DHCP 页面，放开所有主机名校验（包含静态租约和 DNS 主机记录）【不修改，即使修改会导致dnsmasq不认】
 # ---------------------------------------------------------
-DHCP_JS=$(find feeds/ package/ -name "dhcp.js" -path "*network*" | head -n 1)
-if [ -n "$DHCP_JS" ]; then
-    echo "找到 DHCP 页面文件: $DHCP_JS"
-    # 暴力替换：不管变量名叫 so、o 还是 s，只要调用了 validateHostname，就统统改成 string
-    sed -i "s/\.validate = validateHostname;/.datatype = 'string';/g" "$DHCP_JS"
+#DHCP_JS=$(find feeds/ package/ -name "dhcp.js" -path "*network*" | head -n 1)
+#if [ -n "$DHCP_JS" ]; then
+    #echo "找到 DHCP 页面文件: $DHCP_JS"
+    # 替换：不管变量名叫 so、o 还是 s，只要调用了 validateHostname，就统统改成 string
+    #sed -i "s/\.validate = validateHostname;/.datatype = 'string';/g" "$DHCP_JS"
     # 兼容可能直接写死的数据类型
-    sed -i "s/\.datatype = 'hostname';/.datatype = 'string';/g" "$DHCP_JS"
-    echo "已修改 dhcp.js，禁用所有 validateHostname 校验"
-else
-    echo "未找到 dhcp.js 文件，请检查 feeds 路径！"
-fi
-
-# 4. Shell 环境变量 (增加防重复追加的判断)【不再需要强行设置 LANG，BusyBox 已强制全局支持 Unicode，防止首次开机脚本卡顿2-3分钟】
-#PROFILE_FILE="package/base-files/files/etc/profile"
-#if ! grep -q "export LANG=zh_CN.UTF-8" "$PROFILE_FILE" 2>/dev/null; then
-    #echo "export LANG=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    #echo "export LC_ALL=zh_CN.UTF-8" >> "$PROFILE_FILE"
-    ##echo "已将 LANG/LC_ALL 追加到 profile"
+    #sed -i "s/\.datatype = 'hostname';/.datatype = 'string';/g" "$DHCP_JS"
+    #echo "已修改 dhcp.js，禁用所有 validateHostname 校验"
 #else
-    #echo "profile 中已存在 LANG 设置，跳过"
+    #echo "未找到 dhcp.js 文件，请检查 feeds 路径！"
 #fi
 
 # ============中文主机名结束==============================
