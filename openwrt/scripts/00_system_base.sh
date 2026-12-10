@@ -369,8 +369,8 @@ sed -i '/config BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS/,/default/s/default .*/defau
 # 强制关闭环境变量检查（防止没设置 LANG 时中文变问号）
 sed -i '/config BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV/,/default/s/default .*/default n/' package/utils/busybox/Config-defaults.in
 
-# 强制设置 Unicode 范围限制为 0（支持所有字符）
-sed -i '/config BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR/,/default/s/default .*/default 0/' package/utils/busybox/Config-defaults.in
+# 强制设置 Unicode 范围限制为 12799（0支持所有字符，12799。这个范围已经完美涵盖了中日韩常用汉字）
+sed -i '/config BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR/,/default/s/default .*/default 12799/' package/utils/busybox/Config-defaults.in
 
 echo "==== 检查 BusyBox Unicode 配置 ===="
 # 使用 -A 1 连同下一行的 default 值一起打印，验证是否修改成功
