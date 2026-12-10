@@ -358,21 +358,17 @@ merge_package main https://github.com/openwrt/openwrt.git package/network/ipv6 p
 sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 
 # ============支持中文主机名称==============================
-# ssh终端里的中文（由 BusyBox 控制）
+# =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3分钟等待】
 # 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)
 # Fancy shell prompts（Shell 提示符解析 \h 的关键）
 #sed -i '/config BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
-
 # 2.开启 Unicode 总开关、宽字符
 #sed -i '/config BUSYBOX_DEFAULT_UNICODE_SUPPORT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
 #sed -i '/config BUSYBOX_DEFAULT_UNICODE_WIDE_WCHARS/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
-
 # 3.强制关闭环境变量检查（防止没设置 LANG 时中文变问号）
 ##sed -i '/config BUSYBOX_DEFAULT_FEATURE_CHECK_UNICODE_IN_ENV/,/default/s/default .*/default n/' package/utils/busybox/Config-defaults.in
-
 # 4.强制设置 Unicode 范围限制为 0（0支持所有字符）
 #sed -i '/config BUSYBOX_DEFAULT_LAST_SUPPORTED_WCHAR/,/default/s/default .*/default 0/' package/utils/busybox/Config-defaults.in
-
 #echo "==== 检查 BusyBox Unicode 配置 ===="
 # 使用 -A 1 连同下一行的 default 值一起打印，验证是否修改成功
 #grep -A 1 -E "^config BUSYBOX_DEFAULT_(UNICODE_SUPPORT|FEATURE_CHECK_UNICODE_IN_ENV|UNICODE_WIDE_WCHARS|LAST_SUPPORTED_WCHAR|FEATURE_EDITING_FANCY_PROMPT)" package/utils/busybox/Config-defaults.in
