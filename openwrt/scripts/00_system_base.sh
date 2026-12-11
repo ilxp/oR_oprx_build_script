@@ -360,6 +360,13 @@ sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 # default LAN IP
 sed -i "s/192.168.1.1/$LAN/g" package/base-files/files/bin/config_generate
 
+# default password【将预设的登录密码进行sha-512加密】
+if [ -n "$ROOT_PASSWORD" ]; then
+    # sha256 encryption
+    default_password=$(openssl passwd -6 $ROOT_PASSWORD)
+    sed -i "s|^root:[^:]*:|root:${default_password}:|" package/base-files/files/etc/shadow
+fi
+
 # ============支持中文主机名称==============================
 # =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3分钟等待】
 # 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)

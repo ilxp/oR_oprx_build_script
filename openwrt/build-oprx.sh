@@ -109,6 +109,9 @@ export kernel_version=6.12
 # lan
 [ -n "$LAN" ] && export LAN=$LAN || export LAN=192.168.8.1
 
+# 登录密码【也可在Github 的仓库设置（Settings -> Secrets and variables）里定义一个 ROOT_PASSWORD 变量】
+#ROOT_PASSWORD="password" 【这里留空，已在99-default-settings配置】
+
 # platform
 case "$2" in
     armv8)
