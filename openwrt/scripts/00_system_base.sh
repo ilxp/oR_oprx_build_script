@@ -357,6 +357,9 @@ patch -p1 <./diydata/patch/pkgs/odhcp6c/1002-odhcp6c-support-dhcpv6-hotplug.patc
 # 默认 shell 为 bash
 sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 
+# default LAN IP
+sed -i "s/192.168.1.1/$LAN/g" package/base-files/files/bin/config_generate
+
 # ============支持中文主机名称==============================
 # =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3分钟等待】
 # 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)
@@ -403,7 +406,6 @@ fi
 #else
     #echo "未找到 dhcp.js 文件，请检查 feeds 路径！"
 #fi
-
 # ============中文主机名结束==============================
 
 # 移除 OpenWrt 25.12 默认的 APK 替换提示，保持 SSH 登录干净

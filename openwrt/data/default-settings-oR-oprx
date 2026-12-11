@@ -17,7 +17,7 @@
 . /etc/os-release
 . /lib/functions/uci-defaults.sh
 
-LOGFILE=/tmp/99-default-settings.log
+LOGFILE=/tmp/default-settings.log
 : > "$LOGFILE"
 
 # 构建类型兜底（供 Docker 段使用）
@@ -108,7 +108,7 @@ EOF
 # ============================================================
 
 # ---------- 2.1 APK 源与密钥 ----------
-# 去掉 targets 行（杂交不需要）
+# 去掉 targets 行（自有kmod源）
 sed -i '/targets/d' /etc/apk/repositories.d/distfeeds.list
 
 # 追加 kmod 源（按当前内核版本）
@@ -135,7 +135,7 @@ fi
 ln -sf /bin/uclient-fetch /usr/bin/wget
 [ -f /usr/libexec/package-manager-call ] && chmod +x /usr/libexec/package-manager-call
 
-# 第三方源（key 已内置，直接追加源）
+# 第三方源（key 已在01_custom_package.sh内置，直接追加源）
 customfeeds=/etc/apk/repositories.d/customfeeds.list
 
 # qiusimons
@@ -262,10 +262,10 @@ elif [ "$count" -gt 1 ]; then
         echo "ports of device 'br-lan' are updated." >> "$LOGFILE"
     fi
 
-    uci set network.lan.proto='static'
-    uci set network.lan.ipaddr='192.168.8.1'
-    uci set network.lan.netmask='255.255.255.0'
-    echo "set 192.168.8.1 at $(date)" >> "$LOGFILE"
+    #uci set network.lan.proto='static'
+    #uci set network.lan.ipaddr='192.168.8.1'
+    #uci set network.lan.netmask='255.255.255.0'
+    #echo "set 192.168.8.1 at $(date)" >> "$LOGFILE"
     uci commit network
 fi
 
@@ -379,8 +379,8 @@ vm.swappiness=100
 vm.page-cluster=0
 EOF
 
-# 确保 BBR 模块已加载（模块化内核场景），再应用 sysctl
-modprobe tcp_bbr 2>/dev/null
+# 确保 BBR3 模块已加载（模块化内核场景），再应用 sysctl
+modprobe tcp_bbr3 2>/dev/null
 [ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
 
 # ==========================================
@@ -530,7 +530,7 @@ if [ -f /etc/config/upnpd ]; then
     uci set upnpd.config.enabled='1'
     uci set upnpd.config.external_iface="wan"
     uci commit upnpd
-    [ -x /etc/init.d/miniupnpd ] && service miniupnpd restart
+    #[ -x /etc/init.d/miniupnpd ] && service miniupnpd restart  #先不重启，等网络就绪后
 fi
 
 # Android TV 时间同步
