@@ -171,10 +171,7 @@ done
 # ========================================================================
 
 #三、编译出错的########
-# lrzsz - 0.12.20
-#rm -rf feeds/packages/utils/lrzsz
-#git clone https://github.com/sbwml/packages_utils_lrzsz package/new/lrzsz
-#merge_package master https://github.com/openwrt/packages.git feeds/packages/utils utils/lrzsz
+
 
 #四、系统优化########
 
@@ -189,7 +186,7 @@ merge_package master https://github.com/QiuSimons/OpenWrt-Add.git  package/new a
 
 # 1、kenrel Vermagic  杂交用上面yaof的
 sed -ie 's/^\(.\).*vermagic$/\1cp $(TOPDIR)\/.vermagic $(LINUX_DIR)\/.vermagic/' include/kernel-defaults.mk
-#grep HASH include/kernel-6.12 | awk -F'HASH-' '{print $2}' | awk '{print $1}' | md5sum | awk '{print $1}' > .vermagic
+#grep HASH target/linux/generic//kernel-6.12 | awk -F'HASH-' '{print $2}' | awk '{print $1}' | md5sum | awk '{print $1}' > .vermagic
 grep HASH target/linux/generic/kernel-$kernel_version | awk -F'HASH-' '{print $2}' | awk '{print $1}' | md5sum | awk '{print $1}' > .vermagic
 
 # 2、Optimization level -O2 or O3 

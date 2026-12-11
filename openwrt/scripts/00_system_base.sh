@@ -113,7 +113,7 @@ sed -i 's/Os/O2/g' include/target.mk
 #sed -i '$asrc-git routing https://github.com/openwrt/routing.git;openwrt-25.12' feeds.conf.default
 #sed -i '$asrc-git telephony https://github.com/openwrt/telephony.git;openwrt-25.12' feeds.conf.default
 
-# 更新 Feeds
+# 更新 Feeds【在build-oprx.sh里中执行】
 #./scripts/feeds update -a
 #./scripts/feeds install -a
 
@@ -141,6 +141,7 @@ echo "KERNEL_VERSION=${SUPPORTED_KERNEL}" | tee -a "$GITHUB_ENV"
 #sed -i 's,-SNAPSHOT,,g' package/base-files/image-config.in
 #sed -i '/CONFIG_BUILDBOT/d' include/feeds.mk
 #sed -i 's/;)\s*\\/; \\/' include/feeds.mk
+
 # Nginx
 sed -i "s/large_client_header_buffers 2 1k/large_client_header_buffers 4 32k/g" feeds/packages/net/nginx-util/files/uci.conf.template
 sed -i "s/client_max_body_size 128M/client_max_body_size 2048M/g" feeds/packages/net/nginx-util/files/uci.conf.template
@@ -149,6 +150,7 @@ sed -i '/client_max_body_size/a\\tserver_names_hash_bucket_size 128;' feeds/pack
 sed -i '/ubus_parallel_req/a\        ubus_script_timeout 600;' feeds/packages/net/nginx/files-luci-support/60_nginx-luci-support
 sed -ri "/luci-webui.socket/i\ \t\tuwsgi_send_timeout 600\;\n\t\tuwsgi_connect_timeout 600\;\n\t\tuwsgi_read_timeout 600\;" feeds/packages/net/nginx/files-luci-support/luci.locations
 sed -ri "/luci-cgi_io.socket/i\ \t\tuwsgi_send_timeout 600\;\n\t\tuwsgi_connect_timeout 600\;\n\t\tuwsgi_read_timeout 600\;" feeds/packages/net/nginx/files-luci-support/luci.locations
+
 # uwsgi
 sed -i 's,procd_set_param stderr 1,procd_set_param stderr 0,g' feeds/packages/net/uwsgi/files/uwsgi.init
 sed -i 's,buffer-size = 10000,buffer-size = 131072,g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
@@ -157,6 +159,7 @@ sed -i '$a cgi-timeout = 600' feeds/packages/net/uwsgi/files-luci-support/luci-*
 sed -i 's/threads = 1/threads = 2/g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
 sed -i 's/processes = 3/processes = 4/g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
 sed -i 's/cheaper = 1/cheaper = 2/g' feeds/packages/net/uwsgi/files-luci-support/luci-webui.ini
+
 # rpcd
 sed -i 's/option timeout 30/option timeout 60/g' package/system/rpcd/files/rpcd.config
 sed -i 's#20) \* 1000#60) \* 1000#g' feeds/luci/modules/luci-base/htdocs/luci-static/resources/rpc.js
@@ -168,8 +171,10 @@ sed -i 's#20) \* 1000#60) \* 1000#g' feeds/luci/modules/luci-base/htdocs/luci-st
 ### 必要的 patches ###
 # patch arm64 型号名称
 #cp -rf ./diydata/patch/kernel/arm/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+
 # BBRv3
 #cp -rf ./diydata/patch/kernel/bbr3/* ./target/linux/generic/backport-${KERNEL_VERSION}/
+
 # LRNG
 #cp -rf ./diydata/patch/kernel/lrng/* ./target/linux/generic/hack-${KERNEL_VERSION}/
 #echo '
@@ -187,12 +192,16 @@ sed -i 's#20) \* 1000#60) \* 1000#g' feeds/luci/modules/luci-base/htdocs/luci-st
 #echo '
 #CONFIG_NETKIT=y
 #' >>./target/linux/generic/config-${KERNEL_VERSION}
+
 # wg=wireguard-support-hotplug
 cp -rf ./diydata/patch/kernel/wg/* ./target/linux/generic/hack-${KERNEL_VERSION}/
+
 # dont wrongly interpret first-time data
 echo "net.netfilter.nf_conntrack_tcp_max_retrans=5" >>./package/kernel/linux/files/sysctl-nf-conntrack.conf
+
 # OTHERS
 #cp -rf ./diydata/patch/kernel/others/* ./target/linux/generic/pending-${KERNEL_VERSION}/
+
 # luci-app-attendedsysupgrade
 #sed -i '/luci-app-attendedsysupgrade/d' feeds/luci/collections/luci-nginx/Makefile  
 sed -i 's/+luci-app-attendedsysupgrade//g' feeds/luci/collections/luci-nginx/Makefile
@@ -360,7 +369,7 @@ sed -i 's/\/bin\/ash/\/bin\/bash/g' package/base-files/files/etc/passwd
 # default LAN IP
 sed -i "s/192.168.1.1/$LAN/g" package/base-files/files/bin/config_generate
 
-# default password【将预设的登录密码进行sha-512加密】
+# default password【对预设的登录密码进行sha-512加密】
 if [ -n "$ROOT_PASSWORD" ]; then
     # sha256 encryption
     default_password=$(openssl passwd -6 $ROOT_PASSWORD)
@@ -368,7 +377,7 @@ if [ -n "$ROOT_PASSWORD" ]; then
 fi
 
 # ============支持中文主机名称==============================
-# =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3分钟等待】
+# =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3-5分钟等待】
 # 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)
 # Fancy shell prompts（Shell 提示符解析 \h 的关键）
 #sed -i '/config BUSYBOX_DEFAULT_FEATURE_EDITING_FANCY_PROMPT/,/default/s/default .*/default y/' package/utils/busybox/Config-defaults.in
