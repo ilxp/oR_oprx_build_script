@@ -347,7 +347,7 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci-n
 #git clone -b main https://github.com/KawaiiHachimi/luci-theme-material3.git package/diy/luci-theme-material3
 
 # Maofan主题与首页络仪表盘
-merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages
+#merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages
 
 #二）、翻墙系列（23.05编译系统自带为homeproxy）
 #1、ssr-plus【需要sbwml的仓库，记得要更新golang的版本】
@@ -477,38 +477,29 @@ rm -rf ./feeds/packages/net/sing-box
 git clone https://github.com/kenzok8/openwrt-clashoo.git  package/diy/openwrt-clashoo
 # 2. 修改菜单归类（services -> vpn）
 sed -i 's/services/vpn/g' package/diy/openwrt-clashoo/luci-app-clashoo/root/usr/share/luci/menu.d/luci-app-clashoo.json
-# 预置 Clashoo 配置目录与 YAML 文件
-# 创建 clashoo 主配置目录、profiles 模板目录、proxy_provider 缓存目录
-mkdir -p files/etc/clashoo/profiles
-mkdir -p files/etc/clashoo/proxy_provider
-# 下载 YAML 模板
+
+# 预置 Clashoo 配置目录与 YAML 文件 (基于 upload 目录逻辑)
+# 1. 创建固件内正确的目标目录 (存放于 /usr/share/clashoo/config/upload/)
+mkdir -p files/usr/share/clashoo/config/upload
+
+# 2. 直接下载 YAML 模板到 upload 目录，保持原文件名以便在界面中显示并切换
 echo "下载 Clash_Mini.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
-  -o files/etc/clashoo/profiles/Clash_Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/Clash_Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
 
 echo "下载 baiye-single.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-single.yaml" \
-  -o files/etc/clashoo/profiles/baiye-single.yaml || echo "警告: baiye-single.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/baiye-single.yaml || echo "警告: baiye-single.yaml 下载失败"
 
 echo "下载 baiye-multiple.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-multiple.yaml" \
-  -o files/etc/clashoo/profiles/baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
 
-# 选一份作为默认启动配置（这里以 baiye-single 为例，可自行修改）
-#if [ -f "files/etc/clashoo/profiles/baiye-single.yaml" ]; then
-    #cp files/etc/clashoo/profiles/baiye-single.yaml files/etc/clashoo/config.yaml
-#elif [ -f "files/etc/clashoo/profiles/Clash_Mini.yaml" ]; then
-    #cp files/etc/clashoo/profiles/Clash_Mini.yaml files/etc/clashoo/config.yaml
-#fi
-
-# 修改关于已经上传配置文件的使用方法
+# 3. 修改 po 文件提示语 (如果你之前需要的话)
 PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
 if [ -f "$PO_FILE" ]; then
-    echo "正在修改 $PO_FILE ..."
-    # 注意：如果原 po 文件里这句话带有空格或标点，请保证这里的匹配项一致
-    sed -i 's/msgstr "上传配置文件"/msgstr "上传配置文件 （先在预设的配置文件里修改自己的订阅url再转换）"/g' "$PO_FILE"
-else
-    echo "警告：未找到 $PO_FILE，跳过修改。"
+    echo "正在修改 PO 文件提示语..."
+    sed -i 's/msgstr "其他配置文件（上传 / 覆写输出）"/msgstr "其他配置文件 （第一步，编辑：在预设的配置文件里的添加自己的订阅地址，第二步，点击：切换）"/g' "$PO_FILE"
 fi
 
 
