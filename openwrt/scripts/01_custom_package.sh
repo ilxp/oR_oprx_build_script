@@ -508,7 +508,10 @@ fi
 git clone https://github.com/QiuSimons/luci-app-daeuniverse.git package/diy/daeuniverse
 # 2. 修改菜单归类（services -> vpn）
 sed -i 's/services/vpn/g' package/diy/daeuniverse/luci-app-daeuniverse/root/usr/share/luci/menu.d/luci-app-daeuniverse.json
-# 3. 覆盖honk默认的 config.dae 配置 ★
+# 3. 修改 Makefile，让 dae 默认不编译，仅默认编译 honk
+# 将 DAEU_WITH_DAE 菜单下的 default y 改为 default n
+sed -i '/config DAEU_WITH_DAE/,/endef/ s/default y/default n/' package/diy/daeuniverse/luci-app-daeuniverse/Makefile
+# 4. 覆盖honk默认的 config.dae 配置 ★
 cat << 'EOF' > package/diy/daeuniverse/luci-app-daeuniverse/root/etc/daeuniverse/honk/config.dae
 # /etc/daeuniverse/honk/config.dae
 # Load all honk files placed in ./config.d/.
