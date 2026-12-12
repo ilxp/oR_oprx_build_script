@@ -359,7 +359,7 @@ CONFIG_PACKAGE_luci-app-hd-idle=n
 CONFIG_PACKAGE_luci-app-samba4=y
 CONFIG_PACKAGE_luci-app-ttyd=y
 CONFIG_PACKAGE_luci-app-wrtbwmon=n #采用bandix
-CONFIG_PACKAGE_luci-app-bandix=y
+CONFIG_PACKAGE_luci-app-bandix=n #用maofan
 
 # SFE
 CONFIG_PACKAGE_kmod-fast-classifier=y
