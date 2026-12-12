@@ -268,8 +268,9 @@ rm -rf ./package/new/feeds_packages_lang_node-prebuilt
 git clone https://github.com/sbwml/feeds_packages_lang_node -b packages-25.12 feeds/packages/lang/node
 
 # 更换 golang 版本
-#rm -rf ./feeds/packages/lang/golang
+rm -rf ./feeds/packages/lang/golang
 #git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
+merge_package master https://github.com/openwrt/packages.git feeds/packages/lang lang/golang
 
 # 获取gn【官方无gn】
 rm -rf ./feeds/packages/devel/gn

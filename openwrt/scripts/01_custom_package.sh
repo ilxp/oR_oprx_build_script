@@ -346,11 +346,11 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci-n
 # Material3主题
 #git clone -b main https://github.com/KawaiiHachimi/luci-theme-material3.git package/diy/luci-theme-material3
 
-#二）、翻墙系列（23.05编译系统自带为homeproxy）
-#golang版本【使用sbwnl库的记得要更新到最新27.x】
-#rm -rf feeds/packages/lang/golang
-#git clone https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
+# Maofan主题与首页络仪表盘
+#merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages
+merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages/*
 
+#二）、翻墙系列（23.05编译系统自带为homeproxy）
 #1、ssr-plus【需要sbwml的仓库，记得要更新golang的版本】
 #rm -rf package/helloworld
 #rm -rf feeds/luci/applications/luci-app-ssr-plus
@@ -470,11 +470,50 @@ rm -rf ./feeds/packages/net/sing-box
 #merge_package v5 https://github.com/sbwml/openwrt_helloworld.git package/new sing-box
 
 #采用VIKINGYFY的【推荐】
-merge_package main https://github.com/VIKINGYFY/packages.git package/diy luci-app-homeproxy sing-box
+#merge_package main https://github.com/VIKINGYFY/packages.git package/diy luci-app-homeproxy sing-box
 #移动到VPN栏目
-sed -i 's/services/vpn/g' package/diy/luci-app-homeproxy/root/usr/share/luci/menu.d/luci-app-homeproxy.json
+#sed -i 's/services/vpn/g' package/diy/luci-app-homeproxy/root/usr/share/luci/menu.d/luci-app-homeproxy.json
 
-# 6、honk & dae
+# 6、clashoo 【mihomo + sing-box】
+git clone https://github.com/kenzok8/openwrt-clashoo.git  package/diy/openwrt-clashoo
+# 2. 修改菜单归类（services -> vpn）
+sed -i 's/services/vpn/g' package/diy/openwrt-clashoo/luci-app-clashoo/root/usr/share/luci/menu.d/luci-app-clashoo.json
+# 预置 Clashoo 配置目录与 YAML 文件
+# 创建 clashoo 主配置目录、profiles 模板目录、proxy_provider 缓存目录
+mkdir -p files/etc/clashoo/profiles
+mkdir -p files/etc/clashoo/proxy_provider
+# 下载 YAML 模板
+echo "下载 Clash_Mini.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
+  -o files/etc/clashoo/profiles/Clash_Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
+
+echo "下载 baiye-single.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-single.yaml" \
+  -o files/etc/clashoo/profiles/baiye-single.yaml || echo "警告: baiye-single.yaml 下载失败"
+
+echo "下载 baiye-multiple.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-multiple.yaml" \
+  -o files/etc/clashoo/profiles/baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
+
+# 选一份作为默认启动配置（这里以 baiye-single 为例，可自行修改）
+if [ -f "files/etc/clashoo/profiles/baiye-single.yaml" ]; then
+    cp files/etc/clashoo/profiles/baiye-single.yaml files/etc/clashoo/config.yaml
+elif [ -f "files/etc/clashoo/profiles/Clash_Mini.yaml" ]; then
+    cp files/etc/clashoo/profiles/Clash_Mini.yaml files/etc/clashoo/config.yaml
+fi
+
+# 修改关于已经上传配置文件的使用方法
+PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
+if [ -f "$PO_FILE" ]; then
+    echo "正在修改 $PO_FILE ..."
+    # 注意：如果原 po 文件里这句话带有空格或标点，请保证这里的匹配项一致
+    sed -i 's/msgstr "上传配置文件"/msgstr "上传配置文件 （先在预设的配置文件里修改自己的订阅url再转换）"/g' "$PO_FILE"
+else
+    echo "警告：未找到 $PO_FILE，跳过修改。"
+fi
+
+
+# 7、daeuniverse 【honk + dae】
 # 1. 克隆源码
 git clone https://github.com/QiuSimons/luci-app-daeuniverse.git package/diy/daeuniverse
 # 2. 修改菜单归类（services -> vpn）
