@@ -350,7 +350,8 @@ net.netfilter.nf_conntrack_tcp_max_retrans=5
 net.ipv4.tcp_fastopen=3
 net.ipv4.tcp_fin_timeout=60
 net.ipv4.tcp_keepalive_time=7200
-net.ipv4.ip_local_port_range=1025 65535
+# 一偶一奇，消除内核 parity 警告
+net.ipv4.ip_local_port_range=1024 65535
 net.core.somaxconn=8192
 net.ipv4.tcp_max_syn_backlog=8192
 # 保守起见，不开启 tw_reuse，防止 NAT 边缘冲突
