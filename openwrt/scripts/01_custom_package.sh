@@ -1139,8 +1139,8 @@ sed -i "s/network/services/g" feeds/luci/applications/luci-app-upnp/root/usr/sha
 #sed -i 's#\"title\": \"UPnP IGD \& PCP/NAT-PMP\"#\"title\": \"UPnP\"#g' feeds/luci/applications/luci-app-upnp/root/usr/share/luci/menu.d/luci-app-upnp.json
 
 #24、bandix 网络流量监控应
-git clone https://github.com/timsaya/luci-app-bandix  package/new/bandix-luci
-git clone https://github.com/timsaya/openwrt-bandix  package/new/bandix
+git clone https://github.com/timsaya/luci-app-bandix-plus  package/new/bandix-luci
+git clone https://github.com/timsaya/openwrt-bandix-plus  package/new/bandix
 
 #fullconenat-nft
 #rm -rf package/new/nft-fullcone
