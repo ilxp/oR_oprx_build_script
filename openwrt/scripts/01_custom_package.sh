@@ -496,11 +496,11 @@ curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-
   -o files/etc/clashoo/profiles/baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
 
 # 选一份作为默认启动配置（这里以 baiye-single 为例，可自行修改）
-if [ -f "files/etc/clashoo/profiles/baiye-single.yaml" ]; then
-    cp files/etc/clashoo/profiles/baiye-single.yaml files/etc/clashoo/config.yaml
-elif [ -f "files/etc/clashoo/profiles/Clash_Mini.yaml" ]; then
-    cp files/etc/clashoo/profiles/Clash_Mini.yaml files/etc/clashoo/config.yaml
-fi
+#if [ -f "files/etc/clashoo/profiles/baiye-single.yaml" ]; then
+    #cp files/etc/clashoo/profiles/baiye-single.yaml files/etc/clashoo/config.yaml
+#elif [ -f "files/etc/clashoo/profiles/Clash_Mini.yaml" ]; then
+    #cp files/etc/clashoo/profiles/Clash_Mini.yaml files/etc/clashoo/config.yaml
+#fi
 
 # 修改关于已经上传配置文件的使用方法
 PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
