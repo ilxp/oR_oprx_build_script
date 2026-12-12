@@ -499,7 +499,7 @@ curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-
 PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
 if [ -f "$PO_FILE" ]; then
     echo "正在修改 PO 文件提示语..."
-    sed -i 's/msgstr "其他配置文件（上传 / 覆写输出）"/msgstr "其他配置文件 （第一步，编辑：在预设的配置文件里的添加自己的订阅地址，第二步，点击：切换）"/g' "$PO_FILE"
+    sed -i 's/msgstr "其他配置文件（上传 / 覆写输出）"/msgstr "其他配置文件（第一步，编辑：在预设的配置文件里的添加自己的订阅地址，第二步，点击：切换）"/g' "$PO_FILE"
 fi
 
 
