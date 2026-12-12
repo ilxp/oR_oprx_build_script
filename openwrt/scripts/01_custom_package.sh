@@ -347,8 +347,7 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci-n
 #git clone -b main https://github.com/KawaiiHachimi/luci-theme-material3.git package/diy/luci-theme-material3
 
 # Maofan主题与首页络仪表盘
-#merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages
-merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages/*
+merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages
 
 #二）、翻墙系列（23.05编译系统自带为homeproxy）
 #1、ssr-plus【需要sbwml的仓库，记得要更新golang的版本】
