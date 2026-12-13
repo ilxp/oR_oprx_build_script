@@ -183,17 +183,6 @@ download_key "https://opkg.cooluc.com/key-build.pem" \
 download_key "https://down.dllkids.xyz/openwrt-feed/keys/dllkids-feed.pub.pem" \
               "package/base-files/files/etc/apk/keys/dllkids-feed.pub" \
               "dllkids-feed.pub" || exit 1
-# 检查文件是否有效（防止下载到错误页面）
-for key in qiusimons-feed.pub cooluc-feed.pub dllkids-feed.pub; do
-    if [ -f "package/base-files/files/etc/apk/keys/$key" ]; then
-        size=$(wc -c < "package/base-files/files/etc/apk/keys/$key")
-        if [ "$size" -lt 100 ]; then
-            echo -e "\n${RED_COLOR}Error: $key size is $size bytes, probably invalid!${RES}"
-        else
-            echo -e "${GREEN_COLOR}Key $key loaded successfully ($size bytes).${RES}"
-        fi
-    fi
-done
 # ========================================================================
 
 #三、编译出错的########
