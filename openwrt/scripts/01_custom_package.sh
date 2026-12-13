@@ -506,25 +506,25 @@ sed -i 's/services/vpn/g' package/diy/openwrt-clashoo/luci-app-clashoo/root/usr/
 mkdir -p files/usr/share/clashoo/config/upload
 
 # 2. 直接下载 YAML 模板到 upload 目录，保持原文件名以便在界面中显示并切换
-echo "下载 Clash_Mini.yaml ..."
-curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash_1Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
- 
-echo "下载 Clash_Max.yaml ..."
-curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Max.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash_2Max.yaml || echo "警告: Clash_Max.yaml 下载失败"
-  
 echo "下载 Clash_Duo.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Duo.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash_3Duo.yaml || echo "警告: Clash_Duo.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/Clash_Duo.yaml || echo "警告: Clash_Duo.yaml 下载失败"
+  
+echo "下载 Clash_Max.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Max.yaml" \
+  -o files/usr/share/clashoo/config/upload/Clash_Max.yaml || echo "警告: Clash_Max.yaml 下载失败"
 
-echo "下载 baiye-single.yaml ..."
-curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-single.yaml" \
-  -o files/usr/share/clashoo/config/upload/baiye-1single.yaml || echo "警告: baiye-single.yaml 下载失败"
-
+echo "下载 Clash_Mini.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
+  -o files/usr/share/clashoo/config/upload/Clash1Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
+ 
 echo "下载 baiye-multiple.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-multiple.yaml" \
-  -o files/usr/share/clashoo/config/upload/baiye-2multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
+  
+echo "下载 baiye-single.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-single.yaml" \
+  -o files/usr/share/clashoo/config/upload/baiye-single.yaml || echo "警告: baiye-single.yaml 下载失败"
 
 # 3、修改 po 文件提示语
 PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
