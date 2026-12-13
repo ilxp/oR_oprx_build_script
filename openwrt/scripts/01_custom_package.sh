@@ -153,10 +153,36 @@ cp -f ./diydata/data/default-settings-oR-oprx package/new/system-addon/files/zzz
 echo -e "\n${GREEN_COLOR}Downloading custom feed keys...${RES}"
 mkdir -p package/base-files/files/etc/apk/keys
 
-wget -qO package/base-files/files/etc/apk/keys/qiusimons-feed.pub https://qiusimons.github.io/OpenWrt-Add/keys/custom-feed.rsa.pub || echo "Warning: qiusimons key download failed"
-wget -qO package/base-files/files/etc/apk/keys/cooluc-feed.pub https://opkg.cooluc.com/key-build.pem || echo "Warning: cooluc key download failed"
-wget -qO package/base-files/files/etc/apk/keys/dllkids-feed.pub https://down.dllkids.xyz/openwrt-feed/keys/dllkids-feed.pub.pem || echo "Warning: dllkids key download failed"
+# 通用下载函数：失败时重试，空文件则报错
+download_key() {
+    local url="$1"
+    local dest="$2"
+    local name="$3"
+    # 使用 curl，它处理重定向和 SSL 通常更稳定，并设置重试和超时
+    if ! curl -fsSL --retry 3 --connect-timeout 10 --max-time 60 -o "$dest" "$url"; then
+        echo "Error: ${name} download failed from ${url}" >&2
+        return 1
+    fi
+    if [ ! -s "$dest" ]; then
+        echo "Error: ${name} file is empty, probably invalid!" >&2
+        rm -f "$dest"
+        return 1
+    fi
+    echo "Key ${name} loaded successfully ($(wc -c < "$dest") bytes)."
+}
 
+# 依次下载，任何一个失败都会在编译日志中明确报错
+download_key "https://qiusimons.github.io/OpenWrt-Add/keys/custom-feed.rsa.pub" \
+              "package/base-files/files/etc/apk/keys/qiusimons-feed.pub" \
+              "qiusimons-feed.pub" || exit 1
+
+download_key "https://opkg.cooluc.com/key-build.pem" \
+              "package/base-files/files/etc/apk/keys/cooluc-feed.pub" \
+              "cooluc-feed.pub" || exit 1
+
+download_key "https://down.dllkids.xyz/openwrt-feed/keys/dllkids-feed.pub.pem" \
+              "package/base-files/files/etc/apk/keys/dllkids-feed.pub" \
+              "dllkids-feed.pub" || exit 1
 # 检查文件是否有效（防止下载到错误页面）
 for key in qiusimons-feed.pub cooluc-feed.pub dllkids-feed.pub; do
     if [ -f "package/base-files/files/etc/apk/keys/$key" ]; then
