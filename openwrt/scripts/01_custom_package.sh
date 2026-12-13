@@ -164,11 +164,11 @@ download_key() {
         return 1
     fi
     if [ ! -s "$dest" ]; then
-        echo "Error: ${name} file is empty, probably invalid!" >&2
+	    echo -e "\n${RED_COLOR}Error: ${name} file is empty, probably invalid!${RES}" >&2
         rm -f "$dest"
         return 1
     fi
-    echo "Key ${name} loaded successfully ($(wc -c < "$dest") bytes)."
+    echo -e "${GREEN_COLOR}Key ${name} loaded successfully ($(wc -c < "$dest") bytes).${RES}"
 }
 
 # 依次下载，任何一个失败都会在编译日志中明确报错
