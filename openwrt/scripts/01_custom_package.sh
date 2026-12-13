@@ -531,7 +531,7 @@ PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
 if [ -f "$PO_FILE" ]; then
     echo "正在修改 PO 文件提示语..."
     # 模糊匹配整行，直接替换，完美避开特殊符号和空格带来的不匹配问题
-    sed -i '/msgstr.*其他配置文件.*/c\msgstr "内置配置4步（①编辑：添加自己的订阅地址；②切换；③启动服务，④更新面板）"' "$PO_FILE"
+    sed -i '/msgstr.*其他配置文件.*/c\msgstr "内置配置4步（①编辑：添加订阅地址，②切换，③启动服务，④更新面板）"' "$PO_FILE"
 fi
 
 # 7、daeuniverse 【honk + dae】

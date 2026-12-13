@@ -377,6 +377,22 @@ if [ -n "$ROOT_PASSWORD" ]; then
     sed -i "s|^root:[^:]*:|root:${default_password}:|" package/base-files/files/etc/shadow
 fi
 
+# ==========================================
+# 修复 J1900 USB 挂起导致的卡死 3 分钟问题
+# ==========================================
+
+# 自动寻找源码中的 grub.cfg
+GRUB_CFG=$(find package/ target/ -name "grub.cfg" 2>/dev/null | head -n 1)
+
+if [ -n "$GRUB_CFG" ]; then
+    echo "找到 GRUB 配置文件: $GRUB_CFG"
+    # 在所有的 linux /boot/vmlinuz 行尾追加参数
+    sed -i '/linux.*\/boot\/vmlinuz/s/$/ usbcore.autosuspend=-1 intel_iommu=off/' "$GRUB_CFG"
+    echo "已向 $GRUB_CFG 注入 USB 防死锁参数"
+else
+    echo "⚠️ 未找到 grub.cfg 文件，请检查源码路径！"
+fi
+
 # ============支持中文主机名称==============================
 # =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3-5分钟等待】
 # 1. 修复 BusyBox Kconfig 配置 (使用多行范围匹配)
