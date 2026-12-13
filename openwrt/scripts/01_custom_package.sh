@@ -348,6 +348,14 @@ sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci-n
 
 # Maofan主题与首页络仪表盘
 merge_package main https://github.com/huladabang/luci-theme-maofan.git package/diy/maofan packages
+# 修改 Maofan 的 brand_title 为 OprX
+MAOFAN_CFG="package/diy/maofan/packages/maofan-data/root/etc/config/maofan"
+if [ -f "$MAOFAN_CFG" ]; then
+    # 如果文件中已经有 option brand_title，则直接替换整行
+    sed -i "s/^\s*option brand_title.*/	option brand_title 'OprX'/g" "$MAOFAN_CFG"
+else
+    echo "警告：未找到 $MAOFAN_CFG"
+fi
 
 #二）、翻墙系列（23.05编译系统自带为homeproxy）
 #1、ssr-plus【需要sbwml的仓库，记得要更新golang的版本】
@@ -500,7 +508,7 @@ PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
 if [ -f "$PO_FILE" ]; then
     echo "正在修改 PO 文件提示语..."
     # 模糊匹配整行，直接替换，完美避开特殊符号和空格带来的不匹配问题
-    sed -i '/msgstr.*其他配置文件.*/c\msgstr "其他配置文件（第一步，编辑：在预设的配置文件里添加自己的订阅地址；第二步，点击切换）"' "$PO_FILE"
+    sed -i '/msgstr.*其他配置文件.*/c\msgstr "内置配置4步（①编辑：添加自己的订阅地址；②切换；③启动服务，④更新面板）"' "$PO_FILE"
 fi
 
 # 7、daeuniverse 【honk + dae】
