@@ -425,11 +425,11 @@ CONFIG_PACKAGE_podman=n
 CONFIG_PACKAGE_luci-app-argon-config=n
 
 #maofan主题和仪表盘
-#CONFIG_PACKAGE_maofan-data=y
-#CONFIG_PACKAGE_maofan-stun=y
-#CONFIG_PACKAGE_luci-app-maofan=y
-#CONFIG_PACKAGE_luci-theme-maofan=y
-#CONFIG_PACKAGE_nlbwmon=y
+CONFIG_PACKAGE_maofan-data=y
+CONFIG_PACKAGE_maofan-stun=y
+CONFIG_PACKAGE_luci-app-maofan=y
+CONFIG_PACKAGE_luci-theme-maofan=y
+CONFIG_PACKAGE_nlbwmon=y
 
 #fanchmwrt模式
 #需要禁用的
