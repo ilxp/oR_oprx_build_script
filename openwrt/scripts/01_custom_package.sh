@@ -520,6 +520,14 @@ mkdir -p files/usr/share/clashoo/config/upload
 echo "下载 Clash_Mini.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
   -o files/usr/share/clashoo/config/upload/Clash_Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
+ 
+echo "下载 Clash_Max.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Max.yaml" \
+  -o files/usr/share/clashoo/config/upload/Clash_Max.yaml || echo "警告: Clash_Max.yaml 下载失败"
+  
+echo "下载 Clash_Duo.yaml ..."
+curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Duo.yaml" \
+  -o files/usr/share/clashoo/config/upload/Clash_Duo.yaml || echo "警告: Clash_Duo.yaml 下载失败"
 
 echo "下载 baiye-single.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-single.yaml" \
