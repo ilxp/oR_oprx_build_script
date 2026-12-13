@@ -495,12 +495,12 @@ echo "下载 baiye-multiple.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-multiple.yaml" \
   -o files/usr/share/clashoo/config/upload/baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
 
-# 3. 修改 po 文件提示语 (如果你之前需要的话)
+# 3、修改 po 文件提示语
 PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
 if [ -f "$PO_FILE" ]; then
     echo "正在修改 PO 文件提示语..."
-    sed -i 's/msgstr "其他配置文件（上传 / 覆写输出）"/msgstr "其他配置文件（第一步，编辑：在预设的配置文件里的添加自己的订阅地址，第二步，点击：切换）"/g' "$PO_FILE"
-fi
+    # 模糊匹配整行，直接替换，完美避开特殊符号和空格带来的不匹配问题
+    sed -i '/msgstr.*其他配置文件.*/c\msgstr "其他配置文件（第一步，编辑：在预设的配置文件里添加自己的订阅地址；第二步，点击切换）"' "$PO_FILE"
 
 
 # 7、daeuniverse 【honk + dae】
