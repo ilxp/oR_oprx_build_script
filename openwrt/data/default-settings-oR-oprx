@@ -250,6 +250,7 @@ elif [ "$count" -gt 1 ]; then
     uci set network.wan.proto='dhcp'
     uci set network.wan6=interface
     uci set network.wan6.device="$wan_ifname"
+	uci set network.wan6.proto='dhcpv6'
 
     section=$(uci show network | awk -F '[.=]' '/\.@?device\[\d+\]\.name=.br-lan.$/ {print $2; exit}')
     if [ -z "$section" ]; then
@@ -390,11 +391,6 @@ modprobe tcp_bbr3 2>/dev/null
 apply_tcp_buffer
 
 # ---------- 2.6 服务管理 ----------
-
-# 核心服务保持运行
-/etc/init.d/shortcut-fe enable 2>/dev/null
-/etc/init.d/shortcut-fe start
-[ -x /etc/init.d/autocore ] && /etc/init.d/autocore restart
 
 # 禁用不需要的服务
 for svc in php7-fastcgi php7-fpm php8-fastcgi php8-fpm \
