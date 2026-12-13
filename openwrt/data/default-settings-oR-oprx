@@ -183,7 +183,7 @@ uci commit fstab
 mem_total=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 zram_size=$(echo | awk "{print int($mem_total*0.25/1024)}")
 uci set system.@system[0].zram_size_mb="$zram_size"
-uci set system.@system[0].zram_comp_algo='lz4'
+uci set system.@system[0].zram_comp_algo='lz4'   #备选 lzo
 uci commit system
 
 # root 密码：password（SHA-512）
