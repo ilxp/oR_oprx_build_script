@@ -378,19 +378,24 @@ if [ -n "$ROOT_PASSWORD" ]; then
 fi
 
 # ==========================================
-# 修复 J1900 USB 挂起导致的卡死 3 分钟问题
+# 修复 J1900 主板 USB 挂起导致的卡死
 # ==========================================
+echo "正在寻找并修改 GRUB 模板文件..."
 
-# 自动寻找源码中的 grub.cfg
-GRUB_CFG=$(find package/ target/ -name "grub.cfg" 2>/dev/null | head -n 1)
+# 兼容 x86 和 arm 架构的所有可能路径
+GRUB_FILES=$(find target/linux/ -name "grub-*.cfg" 2>/dev/null)
 
-if [ -n "$GRUB_CFG" ]; then
-    echo "找到 GRUB 配置文件: $GRUB_CFG"
-    # 在所有的 linux /boot/vmlinuz 行尾追加参数
-    sed -i '/linux.*\/boot\/vmlinuz/s/$/ usbcore.autosuspend=-1 intel_iommu=off/' "$GRUB_CFG"
-    echo "已向 $GRUB_CFG 注入 USB 防死锁参数"
+if [ -n "$GRUB_FILES" ]; then
+    for cfg in $GRUB_FILES; do
+        # 确保文件存在且未注入过参数
+        if [ -f "$cfg" ] && ! grep -q "usbcore.autosuspend=-1" "$cfg"; then
+            # 匹配包含 vmlinuz 的那一行，在行尾追加参数
+            sed -i '/linux.*vmlinuz/s/$/ usbcore.autosuspend=-1 intel_iommu=off/' "$cfg"
+            echo "✅ 已向 $(basename $cfg) 成功注入防死锁参数"
+        fi
+    done
 else
-    echo "⚠️ 未找到 grub.cfg 文件，请检查源码路径！"
+    echo "⚠️ 未找到 GRUB 模板文件！"
 fi
 
 # ============支持中文主机名称==============================
