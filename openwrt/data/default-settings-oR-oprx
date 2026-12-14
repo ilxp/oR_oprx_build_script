@@ -27,18 +27,19 @@ VERSION_TYPE="${VERSION_TYPE:-full}"
 # 1. 函数定义
 # ============================================================
 
-# 按内存自动计算 TCP/UDP 缓冲区并立即应用
+# 按内存自动计算 TCP/UDP 缓冲区并写入 sysctl 配置文件
+# 注意：不在 uci-defaults 首次启动阶段同步 sysctl -p，避免阻塞
 apply_tcp_buffer() {
     local mem_kb mem_mb buf cfg
     mem_kb=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
     mem_mb=$((mem_kb / 1024))
 
-	if   [ "$mem_mb" -lt 256 ];  then buf=$((8  * 1024 * 1024))
-	elif [ "$mem_mb" -lt 512 ];  then buf=$((16 * 1024 * 1024))
-	elif [ "$mem_mb" -lt 1024 ]; then buf=$((32 * 1024 * 1024))
-	elif [ "$mem_mb" -lt 2048 ]; then buf=$((48 * 1024 * 1024))
-	else                             buf=$((64 * 1024 * 1024))
-	fi
+    if   [ "$mem_mb" -lt 256 ];  then buf=$((8  * 1024 * 1024))
+    elif [ "$mem_mb" -lt 512 ];  then buf=$((16 * 1024 * 1024))
+    elif [ "$mem_mb" -lt 1024 ]; then buf=$((32 * 1024 * 1024))
+    elif [ "$mem_mb" -lt 2048 ]; then buf=$((48 * 1024 * 1024))
+    else                             buf=$((64 * 1024 * 1024))
+    fi
 
     cfg=/etc/sysctl.d/99-zz-tcp-buffer-auto.conf
     cat > "$cfg" <<INNER
@@ -49,11 +50,6 @@ net.ipv4.tcp_rmem = 4096 87380 $buf
 net.ipv4.tcp_wmem = 4096 65536 $buf
 INNER
 
-    [ -x /sbin/sysctl ] && /sbin/sysctl -p "$cfg" >/dev/null 2>&1
-    echo "$buf" > /proc/sys/net/core/rmem_max 2>/dev/null
-    echo "$buf" > /proc/sys/net/core/wmem_max 2>/dev/null
-    echo "4096 87380 $buf" > /proc/sys/net/ipv4/tcp_rmem 2>/dev/null
-    echo "4096 65536 $buf" > /proc/sys/net/ipv4/tcp_wmem 2>/dev/null
     logger -t 99-default-settings "mem=${mem_mb}MB, tcp_buffer=$((buf / 1024 / 1024))MB"
 }
 
@@ -102,13 +98,12 @@ EOF
     uci commit firewall
 }
 
-
 # ============================================================
 # 2. 系统配置
 # ============================================================
 
 # ---------- 2.1 APK 源与密钥 ----------
-# 去掉 targets 行（自有kmod源）
+# 去掉 targets 行（自有 kmod 源）
 sed -i '/targets/d' /etc/apk/repositories.d/distfeeds.list
 
 # 追加 kmod 源（按当前内核版本）
@@ -125,8 +120,7 @@ EOF
 # 主源镜像
 distfeeds=/etc/apk/repositories.d/distfeeds.list
 if [ "$(grep -c SNAPSHOT "$distfeeds")" -eq '0' ]; then
-    #sed -i 's,downloads.openwrt.org,mirrors.nju.edu.cn/openwrt,g' "$distfeeds"
-	sed -i 's,downloads.openwrt.org,mirror.nju.edu.cn/openwrt,g' "$distfeeds"
+    sed -i 's,downloads.openwrt.org,mirror.nju.edu.cn/openwrt,g' "$distfeeds"
 else
     sed -i 's,downloads.openwrt.org,mirrors.pku.edu.cn/immortalwrt,g' "$distfeeds"
 fi
@@ -135,7 +129,7 @@ fi
 ln -sf /bin/uclient-fetch /usr/bin/wget
 [ -f /usr/libexec/package-manager-call ] && chmod +x /usr/libexec/package-manager-call
 
-# 第三方源（key 已在01_custom_package.sh内置，直接追加源）
+# 第三方源（key 已在 01_custom_package.sh 内置，直接追加源）
 customfeeds=/etc/apk/repositories.d/customfeeds.list
 
 # qiusimons
@@ -183,7 +177,7 @@ uci commit fstab
 mem_total=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 zram_size=$(echo | awk "{print int($mem_total*0.25/1024)}")
 uci set system.@system[0].zram_size_mb="$zram_size"
-uci set system.@system[0].zram_comp_algo='lz4'   #备选 lzo
+uci set system.@system[0].zram_comp_algo='lz4'   # 备选 lzo
 uci commit system
 
 # root 密码：password（SHA-512）
@@ -215,7 +209,9 @@ uci set dnsmasq.filter_aaaa='0'
 uci commit dhcp
 sed -i '/log-facility/d' /etc/dnsmasq.conf
 echo "log-facility=/dev/null" >> /etc/dnsmasq.conf
-/etc/init.d/odhcpd restart
+
+# 【已删除】/etc/init.d/odhcpd restart
+# 原因：首次启动 S10boot 阶段网络/ubus 尚未就绪，同步 restart odhcpd 会死等并卡 200 秒
 
 # nanopi 网卡中断亲和性
 sed -i 's/eth1/eth1.*/g' /etc/hotplug.d/net/40-net-smp-affinity
@@ -250,7 +246,7 @@ elif [ "$count" -gt 1 ]; then
     uci set network.wan.proto='dhcp'
     uci set network.wan6=interface
     uci set network.wan6.device="$wan_ifname"
-	uci set network.wan6.proto='dhcpv6'
+    uci set network.wan6.proto='dhcpv6'
 
     section=$(uci show network | awk -F '[.=]' '/\.@?device\[\d+\]\.name=.br-lan.$/ {print $2; exit}')
     if [ -z "$section" ]; then
@@ -382,8 +378,9 @@ vm.page-cluster=0
 EOF
 
 # 确保 BBR3 模块已加载（模块化内核场景），再应用 sysctl
-#modprobe tcp_bbr3 2>/dev/null
-#[ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
+# 【已注释】首次启动 S10boot 阶段不同步 modprobe/sysctl -p，避免阻塞
+# modprobe tcp_bbr3 2>/dev/null
+# [ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
 
 # ==========================================
 # 自动分档缓冲区 (生成 99-zz-tcp-buffer-auto.conf)
@@ -392,17 +389,17 @@ apply_tcp_buffer
 
 # ---------- 2.6 服务管理 ----------
 
-# 禁用不需要的服务
+# 禁用不需要的服务（只 disable，不同步 stop，避免首次启动阻塞）
 for svc in php7-fastcgi php7-fpm php8-fastcgi php8-fpm \
            softethervpnbridge softethervpnserver softethervpnclient \
            haproxy kcptun socat qemu-ga; do
     /etc/init.d/$svc disable 2>/dev/null
-    /etc/init.d/$svc stop 2>/dev/null
 done
 /etc/init.d/fa-rk3399-pwmfan disable 2>/dev/null
-/etc/init.d/fa-rk3399-pwmfan stop
 /etc/init.d/fa-rk3328-pwmfan disable 2>/dev/null
-/etc/init.d/fa-rk3328-pwmfan stop
+
+# 禁用 ZeroTier 自启，避免 S90zerotier 反复等待端口
+[ -f /etc/init.d/zerotier ] && /etc/init.d/zerotier disable 2>/dev/null
 
 # 禁用自动启动
 uci -q del wrtbwmon.general.enabled 2>/dev/null
@@ -420,7 +417,6 @@ cd - > /dev/null
 # rpcd 超时
 [ "$(uci -q get rpcd.@rpcd[0].timeout)" -lt 60 ] && uci set rpcd.@rpcd[0].timeout=60 && uci commit rpcd
 
-
 # ============================================================
 # 3. 应用配置
 # ============================================================
@@ -429,7 +425,7 @@ cd - > /dev/null
 
 # 主题
 if [ -d "/www/luci-static/argon" ] && [ -z "$(uci -q get luci.main.pollinterval)" ]; then
-	uci set luci.main.mediaurlbase='/luci-static/maofan'
+    uci set luci.main.mediaurlbase='/luci-static/maofan'
     uci set luci.main.pollinterval='3'
     uci commit luci
 fi
@@ -458,22 +454,19 @@ rm -f /www/luci-static/resources/view/status/include/80_upnp.js
 # dropbear 绑定 LAN
 uci set dropbear.@dropbear[0].Interface='lan'
 uci commit dropbear
-/etc/init.d/dropbear restart
+# 【已删除】/etc/init.d/dropbear restart
 
 # ttyd 不绑定 LAN
-#uci set ttyd.@ttyd[0].interface='@lan'
-#uci set ttyd.@ttyd[0].debug='0'
-#uci commit ttyd
 cat > /etc/config/ttyd << 'EOF'
 config ttyd
 	option command '/bin/login -f root'
 	option debug '0'
 EOF
-/etc/init.d/ttyd restart
+# 【已删除】/etc/init.d/ttyd restart
 
 # 禁用 openssh-server，避免与 dropbear 抢 22 端口
-/etc/init.d/sshd stop 2>/dev/null
 /etc/init.d/sshd disable 2>/dev/null
+# 【已删除】/etc/init.d/sshd stop
 
 # ---------- 3.3 Web 服务器 ----------
 
@@ -482,7 +475,7 @@ uci set uhttpd.main.rfc1918_filter=0
 uci set uhttpd.main.redirect_https=0
 uci set uhttpd.main.http_keepalive=0
 uci commit uhttpd
-/etc/init.d/uhttpd restart
+# 【已删除】/etc/init.d/uhttpd restart
 
 # nginx（如存在）
 if [ -f /etc/nginx/restrict_locally ]; then
@@ -492,7 +485,7 @@ if [ -f /etc/nginx/restrict_locally ]; then
     uci add_list nginx._redirect2ssl.include='restrict_locally'
     uci add_list nginx._redirect2ssl.include='conf.d/*.locations'
     uci commit nginx
-    /etc/init.d/nginx restart
+    # 【已删除】/etc/init.d/nginx restart
 fi
 
 # ---------- 3.4 代理 ----------
@@ -513,7 +506,7 @@ if [ -f /etc/config/shadowsocksr ]; then
     uci commit shadowsocksr
 fi
 
-# OpenClash 保留配置
+# OpenClash / ZeroTier 保留配置
 echo "/etc/openclash/" >> /etc/sysupgrade.conf
 cat /etc/sysupgrade.conf | sort | uniq > /tmp/tmp_sysupgrade_conf && cat /tmp/tmp_sysupgrade_conf > /etc/sysupgrade.conf
 echo "/etc/zerotier/" >> /etc/sysupgrade.conf
@@ -527,7 +520,7 @@ if [ -f /etc/config/upnpd ]; then
     uci set upnpd.config.enabled='1'
     uci set upnpd.config.external_iface="wan"
     uci commit upnpd
-    #[ -x /etc/init.d/miniupnpd ] && service miniupnpd restart  #先不重启，等网络就绪后
+    # 【已删除】service miniupnpd restart —— 首次启动阶段不抢跑，等网络就绪
 fi
 
 # Android TV 时间同步
@@ -551,7 +544,7 @@ crontab /etc/crontabs/root
 # cron 日志级别
 uci set system.@system[0].cronloglevel="9"
 uci commit system
-/etc/init.d/cron restart
+# 【已删除】/etc/init.d/cron restart
 
 # ---------- 3.7 Docker ----------
 
@@ -568,14 +561,14 @@ for mirror in dockerpull.com dockerproxy.net docker.m.daocloud.io; do
 done
 
 # Podman 停止并禁用
-/etc/init.d/podman stop 2>/dev/null
 /etc/init.d/podman disable 2>/dev/null
+# 【已删除】/etc/init.d/podman stop
 
 # dockerd：允许手动启动，但禁止开机自启
 uci set dockerd.globals.auto_start='1' 2>/dev/null
 uci commit dockerd 2>/dev/null
-/etc/init.d/dockerd stop 2>/dev/null
 /etc/init.d/dockerd disable 2>/dev/null
+# 【已删除】/etc/init.d/dockerd stop
 
 # Docker 防火墙规则
 setup_docker_firewall
@@ -601,7 +594,6 @@ echo 'hsts=0' > /root/.wgetrc
 
 # uci 最终提交
 uci commit
-
 
 # ============================================================
 # 4. 收尾
