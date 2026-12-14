@@ -263,10 +263,10 @@ elif [ "$count" -gt 1 ]; then
         echo "ports of device 'br-lan' are updated." >> "$LOGFILE"
     fi
 
-    #uci set network.lan.proto='static'
-    #uci set network.lan.ipaddr='192.168.8.1'
-    #uci set network.lan.netmask='255.255.255.0'
-    #echo "set 192.168.8.1 at $(date)" >> "$LOGFILE"
+    uci set network.lan.proto='static'
+    uci set network.lan.ipaddr='192.168.8.1'
+    uci set network.lan.netmask='255.255.255.0'
+    echo "set 192.168.8.1 at $(date)" >> "$LOGFILE"
     uci commit network
 fi
 
@@ -382,8 +382,8 @@ vm.page-cluster=0
 EOF
 
 # 确保 BBR3 模块已加载（模块化内核场景），再应用 sysctl
-modprobe tcp_bbr3 2>/dev/null
-[ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
+#modprobe tcp_bbr3 2>/dev/null
+#[ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
 
 # ==========================================
 # 自动分档缓冲区 (生成 99-zz-tcp-buffer-auto.conf)
@@ -407,24 +407,6 @@ done
 # 禁用自动启动
 uci -q del wrtbwmon.general.enabled 2>/dev/null
 uci commit wrtbwmon 2>/dev/null
-
-# 针对 ZeroTier：禁用原生自启，防止因端口未就绪死等超时
-if [ -f /etc/init.d/zerotier ]; then
-    /etc/init.d/zerotier disable 2>/dev/null
-    /etc/init.d/zerotier stop 2>/dev/null
-    # 延迟 30 秒后台启动，此时网络肯定就绪了
-    ( sleep 30; /etc/init.d/zerotier start ) &
-    echo "已配置 ZeroTier 延迟后台启动。" >> "$LOGFILE"
-fi
-
-# 针对 OpenList2：禁用原生自启，防止 Broken pipe 报错
-if [ -f /etc/init.d/openlist2 ]; then
-    /etc/init.d/openlist2 disable 2>/dev/null
-    /etc/init.d/openlist2 stop 2>/dev/null
-    # 延迟 15 秒后台启动，避开系统忙碌期
-    ( sleep 15; /etc/init.d/openlist2 start ) &
-    echo "已配置 OpenList2 延迟后台启动。" >> "$LOGFILE"
-fi
 
 # init.d 权限
 chmod 0755 /etc/init.d/*
