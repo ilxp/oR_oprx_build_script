@@ -516,7 +516,7 @@ curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clas
 
 echo "下载 Clash_Mini.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash1Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/Clash_Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
  
 echo "下载 baiye-multiple.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-multiple.yaml" \
