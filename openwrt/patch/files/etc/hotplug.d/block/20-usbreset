@@ -1,0 +1,57 @@
+#!/bin/sh
+[ "$ACTION" = "add" ] || exit 0
+
+DEV="${DEVNAME:-$(basename "$DEVPATH")}"
+[ -n "$DEV" ] || exit 0
+
+# 只处理 sdX 分区
+case "$DEV" in
+    sd[a-z][0-9]*) ;;
+    *) exit 0 ;;
+esac
+
+[ -e "/sys/class/block/$DEV/partition" ] || exit 0
+
+# 父磁盘：sdb1 -> sdb
+PARENT=$(echo "$DEV" | sed 's/[0-9]*$//')
+[ -n "$PARENT" ] || exit 0
+
+# 只处理 removable=1 的 USB 移动盘
+[ "$(cat "/sys/block/$PARENT/removable" 2>/dev/null)" = "1" ] || exit 0
+
+# 排除根分区
+ROOT_SRC=$(awk '$2=="/" {print $1; exit}' /proc/mounts 2>/dev/null)
+if [ -n "$ROOT_SRC" ]; then
+    [ "$DEV" = "$(basename "$ROOT_SRC")" ] && exit 0
+fi
+
+# 排除 /boot 分区
+BOOT_SRC=$(awk '$2=="/boot" {print $1; exit}' /proc/mounts 2>/dev/null)
+if [ -n "$BOOT_SRC" ]; then
+    [ "$DEV" = "$(basename "$BOOT_SRC")" ] && exit 0
+fi
+
+MNT="/usb/$DEV"
+mkdir -p "$MNT" || exit 0
+
+# 不使用 discard，避免 exFAT/FAT 报错
+if ! mount -o rw,noatime "/dev/$DEV" "$MNT" >/dev/null 2>&1; then
+    rmdir "$MNT" 2>/dev/null
+    exit 0
+fi
+
+if [ -f "$MNT/recovery.txt" ]; then
+    sync
+    umount -l "$MNT" >/dev/null 2>&1
+    rmdir "$MNT" 2>/dev/null
+
+    (
+        echo y | firstboot >/dev/null 2>&1
+        sleep 2
+        sync
+        reboot
+    ) >/dev/null 2>&1 </dev/null &
+else
+    umount -l "$MNT" >/dev/null 2>&1
+    rm -rf "$MNT"
+fi

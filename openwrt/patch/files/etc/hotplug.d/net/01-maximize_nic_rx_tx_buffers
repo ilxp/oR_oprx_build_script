@@ -1,26 +1,32 @@
 #!/bin/sh
-
 [ "$ACTION" = "add" ] || exit 0
-[ -z "$DEVICENAME" ] && exit 0
+
+NIC="${INTERFACE:-${DEVNAME:-$(basename "$DEVPATH")}}"
+[ -n "$NIC" ] || exit 0
+
+# 只处理物理网卡
+[ -e "/sys/class/net/$NIC/device" ] || exit 0
 
 command -v ethtool >/dev/null 2>&1 || exit 0
+ethtool "$NIC" >/dev/null 2>&1 || exit 0
 
-NIC="$DEVICENAME"
+OUT=$(ethtool -g "$NIC" 2>/dev/null) || exit 0
 
-[ ! -d "/sys/class/net/$NIC/device" ] && exit 0
-[ "$(cat "/sys/class/net/$NIC/type" 2>/dev/null)" != "1" ] && exit 0
+RX_MAX=$(echo "$OUT" | awk '/^RX:/ {print $2; exit}')
+TX_MAX=$(echo "$OUT" | awk '/^TX:/ {print $2; exit}')
+RX_CUR=$(echo "$OUT" | awk '/^Current hardware settings:/ {f=1} f && /^RX:/ {print $2; exit}')
+TX_CUR=$(echo "$OUT" | awk '/^Current hardware settings:/ {f=1} f && /^TX:/ {print $2; exit}')
 
-ETHTOOL_G=$(ethtool -g "$NIC" 2>/dev/null)
-[ -z "$ETHTOOL_G" ] && exit 0
+[ -n "$RX_MAX" ] && [ -n "$TX_MAX" ] || exit 0
 
-RX_MAX=$(echo "$ETHTOOL_G" | awk '/RX:/ {print $2; exit}')
-TX_MAX=$(echo "$ETHTOOL_G" | awk '/TX:/ {print $2; exit}')
+(
+    sleep 2
 
-[ -n "$RX_MAX" ] && [ "$RX_MAX" != "0" ] && ethtool -G "$NIC" rx "$RX_MAX" 2>/dev/null
-[ -n "$TX_MAX" ] && [ "$TX_MAX" != "0" ] && ethtool -G "$NIC" tx "$TX_MAX" 2>/dev/null
+    if [ -z "$RX_CUR" ] || [ "$RX_CUR" != "$RX_MAX" ]; then
+        ethtool -G "$NIC" rx "$RX_MAX" >/dev/null 2>&1
+    fi
 
-if ethtool -c "$NIC" 2>/dev/null | grep -q "Adaptive RX:"; then
-    ethtool -C "$NIC" adaptive-rx on adaptive-tx on >/dev/null 2>&1
-fi
-
-logger -t net-buffer "Maximized ring buffers for $NIC"
+    if [ -z "$TX_CUR" ] || [ "$TX_CUR" != "$TX_MAX" ]; then
+        ethtool -G "$NIC" tx "$TX_MAX" >/dev/null 2>&1
+    fi
+) >/dev/null 2>&1 </dev/null &
