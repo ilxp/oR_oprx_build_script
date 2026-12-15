@@ -380,23 +380,23 @@ fi
 # ==========================================
 # 修复 J1900 主板 USB 挂起导致的卡死
 # ==========================================
-echo "正在寻找并修改 GRUB 模板文件..."
+#echo "正在寻找并修改 GRUB 模板文件..."
 
 # 兼容 x86 和 arm 架构的所有可能路径
-GRUB_FILES=$(find target/linux/ -name "grub-*.cfg" 2>/dev/null)
+#GRUB_FILES=$(find target/linux/ -name "grub-*.cfg" 2>/dev/null)
 
-if [ -n "$GRUB_FILES" ]; then
-    for cfg in $GRUB_FILES; do
+#if [ -n "$GRUB_FILES" ]; then
+    #for cfg in $GRUB_FILES; do
         # 确保文件存在且未注入过参数
-        if [ -f "$cfg" ] && ! grep -q "usbcore.autosuspend=-1" "$cfg"; then
+        #if [ -f "$cfg" ] && ! grep -q "usbcore.autosuspend=-1" "$cfg"; then
             # 匹配包含 vmlinuz 的那一行，在行尾追加参数
-            sed -i '/linux.*vmlinuz/s/$/ usbcore.autosuspend=-1 intel_iommu=off/' "$cfg"
-            echo "✅ 已向 $(basename $cfg) 成功注入防死锁参数"
-        fi
-    done
-else
-    echo "⚠️ 未找到 GRUB 模板文件！"
-fi
+            #sed -i '/linux.*vmlinuz/s/$/ usbcore.autosuspend=-1 intel_iommu=off/' "$cfg"
+            #echo "✅ 已向 $(basename $cfg) 成功注入防死锁参数"
+        #fi
+    #done
+#else
+    #echo "⚠️ 未找到 GRUB 模板文件！"
+#fi
 
 # ============支持中文主机名称==============================
 # =====ssh终端里的中文（由 BusyBox 控制）===【缺点：会导致第一次启动3-5分钟等待】

@@ -259,10 +259,10 @@ elif [ "$count" -gt 1 ]; then
         echo "ports of device 'br-lan' are updated." >> "$LOGFILE"
     fi
 
-    uci set network.lan.proto='static'
-    uci set network.lan.ipaddr='192.168.8.1'
-    uci set network.lan.netmask='255.255.255.0'
-    echo "set 192.168.8.1 at $(date)" >> "$LOGFILE"
+    #uci set network.lan.proto='static'
+    #uci set network.lan.ipaddr='192.168.8.1'
+    #uci set network.lan.netmask='255.255.255.0'
+    #echo "set 192.168.8.1 at $(date)" >> "$LOGFILE"
     uci commit network
 fi
 
@@ -379,8 +379,8 @@ EOF
 
 # 确保 BBR3 模块已加载（模块化内核场景），再应用 sysctl
 # 【已注释】首次启动 S10boot 阶段不同步 modprobe/sysctl -p，避免阻塞
-# modprobe tcp_bbr3 2>/dev/null
-# [ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
+modprobe tcp_bbr3 2>/dev/null
+[ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
 
 # ==========================================
 # 自动分档缓冲区 (生成 99-zz-tcp-buffer-auto.conf)
