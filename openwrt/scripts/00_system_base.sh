@@ -290,8 +290,13 @@ popd
 #cp -rf ./diydata/patch/pkgs/cgroupfs-mount/900-mount-cgroup-v2-hierarchy-to-sys-fs-cgroup-cgroup2.patch ./feeds/packages/utils/cgroupfs-mount/patches/
 #cp -rf ./diydata/patch/pkgs/cgroupfs-mount/901-fix-cgroupfs-umount.patch ./feeds/packages/utils/cgroupfs-mount/patches/
 #cp -rf ./diydata/patch/pkgs/cgroupfs-mount/902-mount-sys-fs-cgroup-systemd-for-docker-systemd-suppo.patch ./feeds/packages/utils/cgroupfs-mount/patches/
-# fstool
-#wget -qO - https://github.com/coolsnowwolf/lede/commit/8a4db76.patch | patch -p1
+
+# fstool块设备热插拔【解决启动延迟】
+wget -qO - https://github.com/coolsnowwolf/lede/commit/8a4db76.patch | patch -p1
+
+# fstools
+#rm -rf package/system/fstools
+#git clone https://github.com/sbwml/package_system_fstools -b openwrt-25.12 package/system/fstools
 
 # Boost 通用即插即用【已经无效】
 #rm -rf ./feeds/packages/net/miniupnpd
