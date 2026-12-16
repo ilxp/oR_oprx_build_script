@@ -147,7 +147,7 @@ sed -i '/INSTALL_DIR.*\/etc\/hotplug\.d\/block/d' "$SED_FILE"
 sed -i '/INSTALL_BIN.*01-zram-tuning/d' "$SED_FILE"
 
 #复制default-settings文件
-cp -f ./diydata/data/default-settings-oR-oprx-old package/new/system-addon/files/zzz-default-settings
+cp -f ./diydata/data/default-settings-oR-oprx package/new/system-addon/files/zzz-default-settings
 
 # ================= 预先下载第三方源 Key 并打包进固件 =================
 echo -e "\n${GREEN_COLOR}Downloading custom feed keys...${RES}"
@@ -853,7 +853,8 @@ rm -rf package/new/custom/luci-app-wolplus
 
 rm -rf feeds/luci/applications/luci-app-openvpn-server  #采用lienol的，会生成一个vpn的栏目
 #merge_package main https://github.com/Lienol/openwrt-package.git package/new luci-app-openvpn-server
-git clone -b main https://github.com/szwjp/luci-app-openvpn-server package/diy/luci-app-openvpn-server
+#git clone -b main https://github.com/szwjp/luci-app-openvpn-server package/diy/luci-app-openvpn-server #[这个会第一次启动3分钟耗时]
+git clone -b main https://github.com/ilxp/luci-app-openvpn-server package/diy/luci-app-openvpn-server #[这个会第一次启动3分钟耗时]
 
 #采用我自己的controlplus
 git clone -b main https://github.com/ilxp/controlplus-openwrt  package/diy/controlplus-openwrt
