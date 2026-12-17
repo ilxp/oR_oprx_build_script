@@ -28,6 +28,9 @@ CONFIG_KERNEL_DEBUG_INFO=y
 #是否编译imagebuilder
 CONFIG_IB=n
 
+#j1900  生成openvpn的恢复熵源
+CONFIG_PACKAGE_urngd=y
+
 # GCC
 CONFIG_TOOLCHAINOPTS=y
 
