@@ -247,11 +247,27 @@ wget -P target/linux/x86/patches-${KERNEL_VERSION}/ https://github.com/coolsnoww
 #cp -rf ./diydata/patch/kernel/btf/* ./target/linux/generic/hack-${KERNEL_VERSION}/
 
 ### 获取额外的基础软件包 ###
-# Disable Mitigations
-sed -i 's,rootwait,rootwait mitigations=off,g' target/linux/rockchip/image/default.bootscript
-sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-efi.cfg
-sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-iso.cfg
-sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-pc.cfg
+# Disable Mitigations 【命令有bug】
+#sed -i 's,rootwait,rootwait mitigations=off,g' target/linux/rockchip/image/default.bootscript
+#sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-efi.cfg
+#sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-iso.cfg
+#sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-pc.cfg
+
+#修改为：
+# ---- Disable Mitigations ----
+f="target/linux/rockchip/image/default.bootscript"
+if [ -f "$f" ] && ! grep -q 'mitigations=off' "$f"; then
+	sed -i 's,rootwait,rootwait mitigations=off,g' "$f"
+fi
+
+for cfg in grub-efi.cfg grub-iso.cfg grub-pc.cfg; do
+	f="target/linux/x86/image/$cfg"
+	[ -f "$f" ] || continue
+	if grep -q 'mitigations=off' "$f"; then
+		continue
+	fi
+	sed -i 's,@CMDLINE@ noinitrd,@CMDLINE@ noinitrd mitigations=off,' "$f"
+done
 
 #sed -i 's/+@KERNEL_DEBUG_INFO_BTF/+vmlinux-btf/' ./package/new/openwrt-einat-ebpf/Makefile
 git clone https://github.com/QiuSimons/vmlinux-btf ./package/new/vmlinux-btf
