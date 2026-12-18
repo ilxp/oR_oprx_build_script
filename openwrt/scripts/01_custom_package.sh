@@ -854,7 +854,7 @@ rm -rf package/new/custom/luci-app-wolplus
 rm -rf feeds/luci/applications/luci-app-openvpn-server  #采用lienol的，会生成一个vpn的栏目
 #merge_package main https://github.com/Lienol/openwrt-package.git package/new luci-app-openvpn-server
 #git clone -b main https://github.com/szwjp/luci-app-openvpn-server package/diy/luci-app-openvpn-server #[这个会第一次启动3分钟耗时]
-git clone -b main https://github.com/ilxp/luci-app-openvpn-server package/diy/luci-app-openvpn-server #[这个会第一次启动3分钟耗时]
+git clone -b main https://github.com/ilxp/luci-app-openvpn-server package/diy/luci-app-openvpn-server
 
 #采用我自己的controlplus
 git clone -b main https://github.com/ilxp/controlplus-openwrt  package/diy/controlplus-openwrt
