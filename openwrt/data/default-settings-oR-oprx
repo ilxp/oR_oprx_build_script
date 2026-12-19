@@ -17,8 +17,8 @@
 . /etc/os-release
 . /lib/functions/uci-defaults.sh
 
-#LOGFILE=/tmp/default-settings.log
-#: > "$LOGFILE"
+LOGFILE=/tmp/default-settings.log
+: > "$LOGFILE"
 
 # 构建类型兜底（供 Docker 段使用）
 VERSION_TYPE="${VERSION_TYPE:-full}"
@@ -59,10 +59,10 @@ setup_docker_firewall() {
     FW_FILE=/etc/config/firewall
 
     if ! command -v dockerd >/dev/null 2>&1; then
-        #echo "未检测到 Docker，跳过防火墙配置。" >> "$LOGFILE"
+        echo "未检测到 Docker，跳过防火墙配置。" >> "$LOGFILE"
         return 0
     fi
-    #echo "检测到 Docker，正在配置防火墙规则..." >> "$LOGFILE"
+    echo "检测到 Docker，正在配置防火墙规则..." >> "$LOGFILE"
 
     uci delete firewall.docker
     for idx in $(uci show firewall | grep "=forwarding" | cut -d[ -f2 | cut -d] -f1 | sort -rn); do
@@ -254,13 +254,13 @@ elif [ "$count" -gt 1 ]; then
 
     section=$(uci show network | awk -F '[.=]' '/\.@?device\[\d+\]\.name=.br-lan.$/ {print $2; exit}')
     if [ -z "$section" ]; then
-        #echo "error: cannot find device 'br-lan'." >> "$LOGFILE"
+        echo "error: cannot find device 'br-lan'." >> "$LOGFILE"
     else
         uci -q delete "network.$section.ports"
         for port in $lan_ifnames; do
             uci add_list "network.$section.ports"="$port"
         done
-        #echo "ports of device 'br-lan' are updated." >> "$LOGFILE"
+        echo "ports of device 'br-lan' are updated." >> "$LOGFILE"
     fi
 
     #uci set network.lan.proto='static'
