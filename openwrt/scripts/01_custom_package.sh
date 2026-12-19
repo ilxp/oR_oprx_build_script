@@ -541,7 +541,7 @@ if [ -f "$PO_FILE" ]; then
     echo "正在修改 PO 文件提示语..."
     # 模糊匹配整行，直接替换，完美避开特殊符号和空格带来的不匹配问题
 	sed -i 's|^msgid "Subscription URL"$|msgid "Subscription Link"|' "$PO_FILE"
-	sed -i 's|^msgstr "订阅链接"|msgstr "订阅链接（如用下面内置的配置文件00-05，请留空，只改配置文件里面的订阅URL。）"|' "$PO_FILE"
+	sed -i 's|^msgstr "订阅链接"|msgstr "订阅链接（如用下面内置的配置文件01-05，请留空，只改配置文件里面的订阅URL。）"|' "$PO_FILE"
 	sed -i 's|^msgstr "其他配置文件.*"|msgstr "使用内置配置文件（①编辑：添加订阅地址，②切换，③启动服务，④更新面板）"|' "$PO_FILE"
 fi
 
