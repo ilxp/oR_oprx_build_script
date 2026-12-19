@@ -136,15 +136,18 @@ cp -rf ./diydata/data/files ./package/base-files/
 merge_package master https://github.com/QiuSimons/OpenWrt-Add.git package/new apps/system-addon
 # 注释掉不需要的安装行
 SED_FILE="package/new/system-addon/Makefile"
-
+# 删除 init.d 安装目录和脚本安装行
 sed -i '/INSTALL_DIR.*\/etc\/init\.d/d' "$SED_FILE"
-sed -i '/INSTALL_BIN.*sys-tuning/d' "$SED_FILE"
-
+sed -i '/INSTALL_BIN.*\/etc\/init\.d\//d' "$SED_FILE"
+# 删除 hotplug.d/net 安装目录和脚本安装行
 sed -i '/INSTALL_DIR.*\/etc\/hotplug\.d\/net/d' "$SED_FILE"
-sed -i '/INSTALL_BIN.*01-maximize_nic_rx_tx_buffers/d' "$SED_FILE"
-
+sed -i '/INSTALL_BIN.*\/etc\/hotplug\.d\/net\//d' "$SED_FILE"
+# 删除 hotplug.d/block 安装目录和脚本安装行
 sed -i '/INSTALL_DIR.*\/etc\/hotplug\.d\/block/d' "$SED_FILE"
-sed -i '/INSTALL_BIN.*01-zram-tuning/d' "$SED_FILE"
+sed -i '/INSTALL_BIN.*\/etc\/hotplug\.d\/block\//d' "$SED_FILE"
+# 删除 postinst / prerm 里对调优 init 脚本的 enable / disable
+sed -i '/\/etc\/init\.d\/.*enable/d' "$SED_FILE"
+sed -i '/\/etc\/init\.d\/.*disable/d' "$SED_FILE"
 
 #复制default-settings文件
 cp -f ./diydata/data/default-settings-oR-oprx package/new/system-addon/files/zzz-default-settings

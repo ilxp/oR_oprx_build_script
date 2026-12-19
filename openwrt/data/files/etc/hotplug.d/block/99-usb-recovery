@@ -1,15 +1,16 @@
 #!/bin/sh
 [ "$ACTION" = "add" ] || exit 0
 
-DEV="${DEVNAME:-$(basename "$DEVPATH")}"
+DEV="${DEVNAME:-${DEVPATH##*/}}"
 [ -n "$DEV" ] || exit 0
 
-# 只处理 sdX 分区
+# 只处理 sdX 分区，如 sda1、sdb2、sdc10
 case "$DEV" in
     sd[a-z][0-9]*) ;;
     *) exit 0 ;;
 esac
 
+# 必须是分区
 [ -e "/sys/class/block/$DEV/partition" ] || exit 0
 
 # 父磁盘：sdb1 -> sdb
@@ -41,6 +42,7 @@ if ! mount -o rw,noatime "/dev/$DEV" "$MNT" >/dev/null 2>&1; then
 fi
 
 if [ -f "$MNT/recovery.txt" ]; then
+    logger -t usb-recovery "recovery.txt found on $DEV, running firstboot"
     sync
     umount -l "$MNT" >/dev/null 2>&1
     rmdir "$MNT" 2>/dev/null
@@ -53,5 +55,5 @@ if [ -f "$MNT/recovery.txt" ]; then
     ) >/dev/null 2>&1 </dev/null &
 else
     umount -l "$MNT" >/dev/null 2>&1
-    rm -rf "$MNT"
+    rmdir "$MNT" 2>/dev/null
 fi

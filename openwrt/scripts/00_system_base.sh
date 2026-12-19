@@ -247,14 +247,15 @@ wget -P target/linux/x86/patches-${KERNEL_VERSION}/ https://github.com/coolsnoww
 #cp -rf ./diydata/patch/kernel/btf/* ./target/linux/generic/hack-${KERNEL_VERSION}/
 
 ### 获取额外的基础软件包 ###
-# Disable Mitigations 【命令有bug】
+# Disable Mitigations
+#关闭 CPU 漏洞缓解 【命令有bug】
 #sed -i 's,rootwait,rootwait mitigations=off,g' target/linux/rockchip/image/default.bootscript
 #sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-efi.cfg
 #sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-iso.cfg
 #sed -i 's,@CMDLINE@ noinitrd,noinitrd mitigations=off,g' target/linux/x86/image/grub-pc.cfg
 
 #修改为：
-# ---- Disable Mitigations ----
+# ---- Disable Mitigations关闭 CPU 漏洞缓解 ----
 f="target/linux/rockchip/image/default.bootscript"
 if [ -f "$f" ] && ! grep -q 'mitigations=off' "$f"; then
 	sed -i 's,rootwait,rootwait mitigations=off,g' "$f"

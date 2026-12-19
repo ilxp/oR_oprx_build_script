@@ -5,7 +5,7 @@ if [ "$ACTION" = "ifupdate" ] && [ -z "$IFUPDATE_ADDRESSES" ] && [ -z "$IFUPDATE
     exit 0
 fi
 
-# 只处理逻辑接口 wan
+# 只处理逻辑接口 wan，避免 wan6 重复触发
 [ "$INTERFACE" = "wan" ] || exit 0
 [ -n "$DEVICE" ] || exit 0
 

@@ -129,6 +129,10 @@ fi
 ln -sf /bin/uclient-fetch /usr/bin/wget
 [ -f /usr/libexec/package-manager-call ] && chmod +x /usr/libexec/package-manager-call
 
+#package-manager 【apk受信任安装】
+[ -f /usr/libexec/package-manager-call ] && sed -i 's/action="add"/action="add --allow-untrusted"/g' /usr/libexec/package-manager-call
+
+
 # 第三方源（key 已在 01_custom_package.sh 内置，直接追加源）
 customfeeds=/etc/apk/repositories.d/customfeeds.list
 
@@ -143,9 +147,9 @@ echo "https://down.dllkids.xyz/openwrt-feed/25.12/$(cat /etc/apk/arch)/packages.
 
 # kiddin9 备用源（ipk 注释状态）
 for feed in packages luci base routing telephony; do
-    echo "#src/gz kiddin-$feed https://dl.openwrt.ai/packages-25.12/x86_64/$feed" >> /etc/apk/repositories.d/customfeeds.list
+    echo "#src/gz kiddin-$feed https://dl.openwrt.ai/packages-25.12/x86_64/$feed" >> "$customfeeds"
 done
-echo "#src/gz kiddin9 https://dl.openwrt.ai/packages-25.12/x86_64/kiddin9" >> /etc/apk/repositories.d/customfeeds.list
+echo "#src/gz kiddin9 https://dl.openwrt.ai/packages-25.12/x86_64/kiddin9" >> "$customfeeds"
 
 # ---------- 2.2 系统基础 ----------
 
@@ -166,18 +170,17 @@ uci -q add_list system.ntp.server='ntp.tencent.com'
 uci -q add_list system.ntp.server='ntp.ntsc.ac.cn'
 uci -q add_list system.ntp.server='time.apple.com'
 uci add_list system.ntp.server='cn.ntp.org.cn'
-uci add_list system.ntp.server='ntp.ntsc.ac.cn'
 uci commit system
 
 # 自动挂载
 uci set fstab.@global[0].anon_mount=1
 uci commit fstab
 
-# zram：按内存的 25% 分配
+# zram：按内存 25%，lz4（内核已补 LZ4 backend）
 mem_total=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 zram_size=$(echo | awk "{print int($mem_total*0.25/1024)}")
 uci set system.@system[0].zram_size_mb="$zram_size"
-uci set system.@system[0].zram_comp_algo='lz4'   # 备选 lzo
+uci set system.@system[0].zram_comp_algo='lz4'
 uci commit system
 
 # root 密码：password（SHA-512）
@@ -200,18 +203,19 @@ uci set network.lan.ip6ifaceid='eui64'
 uci delete network.globals.ula_prefix
 uci commit network
 
-# dnsmasq 开启 IPv6 解析
+# dnsmasq：IPv6 RA/DHCPv6 + 允许 AAAA
 uci set dhcp.lan.ra='server'
 uci set dhcp.lan.dhcpv6='server'
 uci set dhcp.lan.ra_management='1'
 uci set dhcp.lan.ra_default='1'
-uci set dnsmasq.filter_aaaa='0'
+uci set dhcp.lan.leasetime='12h'
+uci set dhcp.@dnsmasq[0].filter_aaaa='0'
 uci commit dhcp
 sed -i '/log-facility/d' /etc/dnsmasq.conf
 echo "log-facility=/dev/null" >> /etc/dnsmasq.conf
 
 # 【已删除】/etc/init.d/odhcpd restart
-# 原因：首次启动 S10boot 阶段网络/ubus 尚未就绪，同步 restart odhcpd 会死等并卡 200 秒
+# 注意：不要在此同步 restart odhcpd，首次启动 S10boot 阶段会死等网络就绪
 
 # nanopi 网卡中断亲和性
 sed -i 's/eth1/eth1.*/g' /etc/hotplug.d/net/40-net-smp-affinity
@@ -288,6 +292,7 @@ uci commit firewall
 # FullCone / FlowCone / 加速路径
 # oR 系列使用 FlowCone 接管全锥形 NAT，关闭 firewall 内置 fullcone 及所有加速路径
 # FlowCone 需要完整 conntrack，故 flow_offloading / natflow / shortcut_fe 全部关闭
+# FlowCone 接管全锥形 NAT，关闭 firewall 内置 fullcone 及所有加速路径
 uci set firewall.@defaults[0].fullcone='0'
 uci set firewall.@defaults[0].brcmfullcone='0'
 uci set firewall.@zone[1].fullcone4='0'
@@ -378,9 +383,10 @@ vm.page-cluster=0
 EOF
 
 # 确保 BBR3 模块已加载（模块化内核场景），再应用 sysctl
-# 【已注释】首次启动 S10boot 阶段不同步 modprobe/sysctl -p，避免阻塞
-modprobe tcp_bbr3 2>/dev/null
-[ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
+# 首次启动 S10boot 阶段不同步 modprobe/sysctl -p，避免阻塞
+# 后续由系统 S11sysctl 或需要时手动应用
+#modprobe tcp_bbr3 2>/dev/null
+#[ -x /sbin/sysctl ] && /sbin/sysctl -p /etc/sysctl.d/99-custom-tuning.conf >/dev/null 2>&1
 
 # ==========================================
 # 自动分档缓冲区 (生成 99-zz-tcp-buffer-auto.conf)
@@ -424,12 +430,13 @@ cd - > /dev/null
 # ---------- 3.1 LuCI ----------
 
 # 主题
-if [ -d "/www/luci-static/argon" ] && [ -z "$(uci -q get luci.main.pollinterval)" ]; then
+if [ -d "/www/luci-static/maofan" ] && [ -z "$(uci -q get luci.main.pollinterval)" ]; then
     uci set luci.main.mediaurlbase='/luci-static/maofan'
     uci set luci.main.pollinterval='3'
     uci commit luci
 fi
 
+# 删除argon的配置页
 rm -f /usr/share/luci/menu.d/luci-app-argon-config.json
 
 # diagnostics
@@ -474,6 +481,9 @@ EOF
 uci set uhttpd.main.rfc1918_filter=0
 uci set uhttpd.main.redirect_https=0
 uci set uhttpd.main.http_keepalive=0
+uci set uhttpd.main.tcp_keepalive=0
+uci set uhttpd.main.script_timeout=65535
+uci set uhttpd.main.script_network_timeout=65535
 uci commit uhttpd
 # 【已删除】/etc/init.d/uhttpd restart
 
@@ -506,12 +516,10 @@ if [ -f /etc/config/shadowsocksr ]; then
     uci commit shadowsocksr
 fi
 
-# OpenClash / ZeroTier 保留配置
-echo "/etc/openclash/" >> /etc/sysupgrade.conf
-cat /etc/sysupgrade.conf | sort | uniq > /tmp/tmp_sysupgrade_conf && cat /tmp/tmp_sysupgrade_conf > /etc/sysupgrade.conf
-echo "/etc/zerotier/" >> /etc/sysupgrade.conf
-cat /etc/sysupgrade.conf | sort | uniq > /tmp/tmp_sysupgrade_conf && cat /tmp/tmp_sysupgrade_conf > /etc/sysupgrade.conf
-[ -f /usr/share/v2ray/geosite.dat ] && [ -d /etc/openclash ] && ln -sf /usr/share/v2ray/geosite.dat /etc/openclash/GeoSite.dat
+# sysupgrade 保留列表（补齐 nikki/homeproxy）
+for dir in /etc/nikki/ /etc/homeproxy/ /etc/zerotier/ /etc/openclash/; do
+    [ -d "$dir" ] && ! grep -qxF "$dir" /etc/sysupgrade.conf 2>/dev/null && echo "$dir" >> /etc/sysupgrade.conf
+done
 
 # ---------- 3.5 网络服务 ----------
 
@@ -519,9 +527,17 @@ cat /etc/sysupgrade.conf | sort | uniq > /tmp/tmp_sysupgrade_conf && cat /tmp/tm
 if [ -f /etc/config/upnpd ]; then
     uci set upnpd.config.enabled='1'
     uci set upnpd.config.external_iface="wan"
+	uci set upnpd.config.ext_allow_private_ipv4='1'
+    uci set upnpd.config.use_stun='1'
+    uci set upnpd.config.stun_host='stun.miwifi.com'
+    uci del upnpd.config.force_forwarding 2>/dev/null
     uci commit upnpd
     # 【已删除】service miniupnpd restart —— 首次启动阶段不抢跑，等网络就绪
 fi
+
+# 强制放行光猫多层 NAT 与 STUN 受限检测
+[ -f /etc/init.d/miniupnpd ] && \
+    sed -i 's/upnpd_write_bool use_stun.*/echo "ext_perform_stun=allow-filtered"; echo "ext_allow_private_ipv4=yes"/' /etc/init.d/miniupnpd
 
 # Android TV 时间同步
 uci add dhcp domain
@@ -591,6 +607,7 @@ echo 'hsts=0' > /root/.wgetrc
 # opkg flag hold firewall
 # opkg flag hold dnsmasq-full
 # sed -i 's/option check_signature/# option check_signature/g' /etc/opkg.conf
+[ -f /etc/config/bandix ] && uci set bandix.general.log_level='error' && uci commit bandix
 
 # uci 最终提交
 uci commit

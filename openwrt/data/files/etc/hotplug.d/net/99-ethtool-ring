@@ -1,0 +1,49 @@
+#!/bin/sh
+[ "$ACTION" = "add" ] || exit 0
+
+NIC="${INTERFACE:-${DEVNAME:-${DEVPATH##*/}}}"
+[ -n "$NIC" ] || exit 0
+
+# 只处理物理网卡，排除 lo、br-lan、ifb 等虚拟接口
+[ -d "/sys/class/net/$NIC" ] || exit 0
+[ -e "/sys/class/net/$NIC/device" ] || exit 0
+
+command -v ethtool >/dev/null 2>&1 || exit 0
+ethtool "$NIC" >/dev/null 2>&1 || exit 0
+
+OUT=$(ethtool -g "$NIC" 2>/dev/null) || exit 0
+
+RX_MAX=$(echo "$OUT" | awk '/^[[:space:]]*RX:/ {print $2; exit}')
+TX_MAX=$(echo "$OUT" | awk '/^[[:space:]]*TX:/ {print $2; exit}')
+RX_CUR=$(echo "$OUT" | awk '/Current hardware settings:/ {f=1} f && /^[[:space:]]*RX:/ {print $2; exit}')
+TX_CUR=$(echo "$OUT" | awk '/Current hardware settings:/ {f=1} f && /^[[:space:]]*TX:/ {print $2; exit}')
+
+case "$RX_MAX" in ''|*[!0-9]*) exit 0 ;; esac
+case "$TX_MAX" in ''|*[!0-9]*) exit 0 ;; esac
+[ "$RX_MAX" -gt 0 ] && [ "$TX_MAX" -gt 0 ] || exit 0
+
+(
+    # 等待链路就绪，最多 10 秒，避免启动阶段无 carrier 时改 ring 失败
+    i=0
+    while [ "$(cat "/sys/class/net/$NIC/carrier" 2>/dev/null)" != "1" ]; do
+        [ "$i" -ge 10 ] && break
+        sleep 1
+        i=$((i + 1))
+    done
+    sleep 1
+
+    if [ -z "$RX_CUR" ] || [ "$RX_CUR" != "$RX_MAX" ]; then
+        ethtool -G "$NIC" rx "$RX_MAX" >/dev/null 2>&1
+    fi
+
+    if [ -z "$TX_CUR" ] || [ "$TX_CUR" != "$TX_MAX" ]; then
+        ethtool -G "$NIC" tx "$TX_MAX" >/dev/null 2>&1
+    fi
+
+    # 支持 Adaptive RX/TX 的网卡顺便开启
+    if ethtool -c "$NIC" 2>/dev/null | grep -qi "Adaptive RX"; then
+        ethtool -C "$NIC" adaptive-rx on adaptive-tx on >/dev/null 2>&1 || true
+    fi
+
+    logger -t net-buffer "Maximized ring buffers for $NIC (rx=$RX_MAX tx=$TX_MAX)"
+) >/dev/null 2>&1 </dev/null &
