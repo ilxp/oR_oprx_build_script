@@ -511,30 +511,38 @@ mkdir -p files/usr/share/clashoo/config/upload
 # 2. 直接下载 YAML 模板到 upload 目录，保持原文件名以便在界面中显示并切换
 echo "下载 Clash_Mini.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Mini.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash_1Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/01_Clash_Mini.yaml || echo "警告: Clash_Mini.yaml 下载失败"
   
 echo "下载 Clash_Max.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Max.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash_2Max.yaml || echo "警告: Clash_Max.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/02_Clash_Max.yaml || echo "警告: Clash_Max.yaml 下载失败"
   
 echo "下载 Clash_Duo.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/Rabbit-Spec/Clash/Master/Yaml/Clash_Duo.yaml" \
-  -o files/usr/share/clashoo/config/upload/Clash_3Duo.yaml || echo "警告: Clash_Duo.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/03_Clash_Duo.yaml || echo "警告: Clash_Duo.yaml 下载失败"
 
 echo "下载 baiye-single.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-single.yaml" \
-  -o files/usr/share/clashoo/config/upload/baiye-1single.yaml || echo "警告: baiye-single.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/04_baiye-single.yaml || echo "警告: baiye-single.yaml 下载失败"
   
 echo "下载 baiye-multiple.yaml ..."
 curl -sSL -f -m 60 --retry 3 "https://raw.githubusercontent.com/baiye1997/baiye-mihomo-rules/main/config/baiye-multiple.yaml" \
-  -o files/usr/share/clashoo/config/upload/baiye-2multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
+  -o files/usr/share/clashoo/config/upload/05_baiye-multiple.yaml || echo "警告: baiye-multiple.yaml 下载失败"
   
 # 3、修改 po 文件提示语
+# 先修改被别的翻译成了的Subscription URL
+JS_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/htdocs/luci-static/resources/view/clashoo/config.js"
+NEW_KEY="Subscription Link"
+sed -i "s|_(\"Subscription URL\")|_(\"$NEW_KEY\")|g" "$JS_FILE" #【订阅链接】 只改这个标题
+#sed -i "s|_('Subscription URL')|_('$NEW_KEY')|g" "$JS_FILE"   #【覆写设置】  这个不改
+# 再修改po文件
 PO_FILE="package/diy/openwrt-clashoo/luci-app-clashoo/po/zh-cn/clashoo.po"
 if [ -f "$PO_FILE" ]; then
     echo "正在修改 PO 文件提示语..."
     # 模糊匹配整行，直接替换，完美避开特殊符号和空格带来的不匹配问题
-    sed -i '/msgstr.*其他配置文件.*/c\msgstr "内置配置4步（①编辑：添加订阅地址，②切换，③启动服务，④更新面板）"' "$PO_FILE"
+	sed -i 's|^msgid "Subscription URL"$|msgid "Subscription Link"|' "$PO_FILE"
+	sed -i 's|^msgstr "订阅链接"|msgstr "订阅链接（如用下面内置的配置文件00-05，请留空，只改配置文件里面的订阅URL。）"|' "$PO_FILE"
+	sed -i 's|^msgstr "其他配置文件.*"|msgstr "使用内置配置文件（①编辑：添加订阅地址，②切换，③启动服务，④更新面板）"|' "$PO_FILE"
 fi
 
 # 7、daeuniverse 【honk + dae】
