@@ -134,7 +134,7 @@ cp -rf ./diydata/data/files ./package/base-files/
 
 #克隆default-settings
 merge_package master https://github.com/QiuSimons/OpenWrt-Add.git package/new apps/system-addon
-# 注释掉不需要的安装行
+# 注释掉不需要的安装行【已经在data/files/etc/hotplug.d下的三个目录有对应文件，比他更好】
 SED_FILE="package/new/system-addon/Makefile"
 # 删除 init.d 安装目录和脚本安装行
 sed -i '/INSTALL_DIR.*\/etc\/init\.d/d' "$SED_FILE"
